@@ -1,35 +1,46 @@
-import { beforeEach, describe, expect, it } from "vitest";
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LEVELS } from "../../data/levels";
+import * as analytics from "../../lib/analytics";
 import { useGameStore } from "../useGameStore";
 
 describe("useGameStore", () => {
   beforeEach(() => {
-    // Reset store before each test
+    vi.restoreAllMocks();
     useGameStore.getState().setLevel(LEVELS[0].id);
+    useGameStore.setState({ resetCount: 0, isPoweredOff: false });
   });
 
   it("initializes with correct default values", () => {
     const state = useGameStore.getState();
-    expect(state.currentText).toBe(
-      "The quick brown fox jumps over the lazy dog.",
-    );
-    expect(state.targetText).toBe("The quick brown fox jumps.");
+    expect(state.currentText).toBe(LEVELS[0].startText);
+    expect(state.targetText).toBe(LEVELS[0].targetText);
     expect(state.history).toEqual([]);
     expect(state.isCompleted).toBe(false);
   });
 
   it("updates text and checks completion", () => {
+    const analyticsSpy = vi
+      .spyOn(analytics, "submitCompletionAnalytics")
+      .mockResolvedValue(undefined);
     const { updateText, addKeyStroke } = useGameStore.getState();
 
-    // Simulate some moves
     addKeyStroke("x");
     addKeyStroke("x");
 
-    updateText("The quick brown fox jumps.");
+    updateText("incomplete text");
+    expect(useGameStore.getState().isCompleted).toBe(false);
+    expect(analyticsSpy).not.toHaveBeenCalled();
+
+    updateText(LEVELS[0].targetText);
 
     const state = useGameStore.getState();
-    expect(state.currentText).toBe("The quick brown fox jumps.");
+    expect(state.currentText).toBe(LEVELS[0].targetText);
     expect(state.isCompleted).toBe(true);
+    expect(analyticsSpy).toHaveBeenCalledExactlyOnceWith(LEVELS[0].id, 2, [
+      "x",
+      "x",
+    ]);
   });
 
   it("logs keystrokes", () => {
@@ -40,28 +51,25 @@ describe("useGameStore", () => {
     expect(useGameStore.getState().history).toEqual(["h", "j"]);
   });
 
-  it("resets level correctly", () => {
+  it("resets level and increments resetCount", () => {
     const { updateText, addKeyStroke, resetLevel } = useGameStore.getState();
 
-    // Complete level to set high score
     addKeyStroke("a");
-    updateText("The quick brown fox jumps.");
+    updateText(LEVELS[0].targetText);
     expect(useGameStore.getState().isCompleted).toBe(true);
 
     resetLevel();
 
     const state = useGameStore.getState();
-    expect(state.currentText).toBe(
-      "The quick brown fox jumps over the lazy dog.",
-    );
+    expect(state.currentText).toBe(LEVELS[0].startText);
     expect(state.history).toEqual([]);
     expect(state.isCompleted).toBe(false);
+    expect(state.resetCount).toBe(1);
   });
 
   it("switches to different level with correct text and resets state", () => {
     const { setLevel, addKeyStroke, updateText } = useGameStore.getState();
 
-    // Complete Level 1
     addKeyStroke("d");
     addKeyStroke("w");
     updateText(LEVELS[0].targetText);
@@ -69,7 +77,6 @@ describe("useGameStore", () => {
     expect(useGameStore.getState().isCompleted).toBe(true);
     expect(useGameStore.getState().currentLevel).toBe(LEVELS[0].id);
 
-    // Switch to Level 2
     setLevel(LEVELS[1].id);
 
     const state = useGameStore.getState();
@@ -79,5 +86,26 @@ describe("useGameStore", () => {
     expect(state.currentText).toBe(LEVELS[1].startText);
     expect(state.history).toEqual([]);
     expect(state.isCompleted).toBe(false);
+  });
+
+  it("ignores unknown level IDs in setLevel", () => {
+    const { setLevel, addKeyStroke } = useGameStore.getState();
+    addKeyStroke("x");
+
+    setLevel("nonexistent-level");
+
+    const state = useGameStore.getState();
+    expect(state.currentLevel).toBe(LEVELS[0].id);
+    expect(state.history).toEqual(["x"]);
+  });
+
+  it("toggles isPoweredOff via setPoweredOff", () => {
+    expect(useGameStore.getState().isPoweredOff).toBe(false);
+
+    useGameStore.getState().setPoweredOff(true);
+    expect(useGameStore.getState().isPoweredOff).toBe(true);
+
+    useGameStore.getState().setPoweredOff(false);
+    expect(useGameStore.getState().isPoweredOff).toBe(false);
   });
 });

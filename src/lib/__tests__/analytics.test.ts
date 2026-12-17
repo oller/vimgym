@@ -1,3 +1,4 @@
+// @vitest-environment node
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Database } from "../../types/database";
@@ -5,12 +6,9 @@ import { getUserId, submitCompletionAnalytics } from "../analytics";
 import { queryClient } from "../react-query";
 import { getSupabaseClient } from "../supabase/client";
 
-vi.mock("../supabase/client");
-
 describe("analytics", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
   });
 
   describe("getUserId", () => {

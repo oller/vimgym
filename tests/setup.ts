@@ -5,74 +5,48 @@ import { logger } from "../src/utils/logger";
 // Silence logger in tests
 logger.setLevel("silent");
 
-// Global fetch mock to prevent any network requests during tests
-vi.stubGlobal(
-  "fetch",
-  vi.fn(() => {
-    return Promise.reject(new Error("Network request attempted during test!"));
-  }),
-);
-
-// Global Supabase Mock
-vi.mock("../src/lib/supabase/client", () => ({
-  getSupabaseClient: () => ({
-    rpc: vi.fn().mockResolvedValue({ data: null, error: null }),
-    from: vi.fn().mockReturnThis(),
-    select: vi.fn().mockReturnThis(),
-    insert: vi.fn().mockResolvedValue({ data: null, error: null }),
-    update: vi.fn().mockReturnThis(),
-    delete: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockReturnThis(),
-    single: vi.fn().mockResolvedValue({ data: null, error: null }),
-  }),
+vi.mock("varlock/env", () => ({
+  ENV: {
+    VITE_SUPABASE_URL: "",
+    VITE_SUPABASE_ANON_KEY: "",
+  },
 }));
 
-beforeEach(() => {
-  document.createRange = () => {
-    const range = new Range();
-    range.getBoundingClientRect = () => ({
-      x: 0,
-      y: 0,
-      width: 0,
-      height: 0,
-      top: 0,
-      right: 0,
-      bottom: 0,
-      left: 0,
-      toJSON: () => {},
-    });
-    range.getClientRects = () => ({
-      length: 0,
-      item: () => null,
-      [Symbol.iterator]: [][Symbol.iterator],
-    });
-    return range;
-  };
+const rejectFetch = vi.fn(() => {
+  return Promise.reject(new Error("Network request attempted during test!"));
 });
+vi.stubGlobal("fetch", rejectFetch);
 
-// Suppress "act" warnings only
-const originalConsoleError = console.error;
+const { createDefaultMockSupabaseClient, mockGetSupabaseClient } = vi.hoisted(
+  () => {
+    const createClient = () => ({
+      rpc: vi.fn().mockResolvedValue({ data: null, error: null }),
+      from: vi.fn().mockReturnThis(),
+      select: vi.fn().mockReturnThis(),
+      insert: vi.fn().mockResolvedValue({ data: null, error: null }),
+      update: vi.fn().mockReturnThis(),
+      delete: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      single: vi.fn().mockResolvedValue({ data: null, error: null }),
+    });
 
-console.error = (...args) => {
-  if (
-    typeof args[0] === "string" &&
-    (args[0].includes("inside a test was not wrapped in act(...)") ||
-      args[0].includes(
-        "The current testing environment is not configured to support act(...)",
-      ))
-  ) {
-    return;
-  }
-  originalConsoleError(...args);
-};
+    return {
+      createDefaultMockSupabaseClient: createClient,
+      mockGetSupabaseClient: vi.fn(() => createClient()),
+    };
+  },
+);
 
-// Mock localStorage
-// jsdom provides a localStorage object, but its methods (like getItem) are often undefined
-// in this vitest setup, causing "TypeError: localStorage.getItem is not a function".
+// Global Supabase mock
+vi.mock("../src/lib/supabase/client", () => ({
+  getSupabaseClient: mockGetSupabaseClient,
+}));
+
+// In-memory localStorage mock for both node and jsdom environments
 const localStorageMock = (() => {
   let store: Record<string, string> = {};
   return {
-    getItem: (key: string) => store[key] || null,
+    getItem: (key: string) => (Object.hasOwn(store, key) ? store[key] : null),
     setItem: (key: string, value: string) => {
       store[key] = value.toString();
     },
@@ -85,6 +59,60 @@ const localStorageMock = (() => {
   };
 })();
 
-Object.defineProperty(window, "localStorage", {
+Object.defineProperty(globalThis, "localStorage", {
   value: localStorageMock,
+  configurable: true,
+  writable: true,
+});
+
+if (typeof window !== "undefined") {
+  Object.defineProperty(window, "localStorage", {
+    value: localStorageMock,
+    configurable: true,
+    writable: true,
+  });
+
+  if (typeof globalThis.ResizeObserver === "undefined") {
+    globalThis.ResizeObserver = class ResizeObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+  }
+}
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", rejectFetch);
+  localStorageMock.clear();
+  mockGetSupabaseClient.mockReset();
+  mockGetSupabaseClient.mockImplementation(() =>
+    createDefaultMockSupabaseClient(),
+  );
+
+  if (typeof window !== "undefined") {
+    window.HTMLElement.prototype.scrollIntoView = vi.fn();
+  }
+
+  if (typeof document !== "undefined") {
+    document.createRange = () => {
+      const range = new Range();
+      range.getBoundingClientRect = () => ({
+        x: 0,
+        y: 0,
+        width: 0,
+        height: 0,
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        toJSON: () => {},
+      });
+      range.getClientRects = () => ({
+        length: 0,
+        item: () => null,
+        [Symbol.iterator]: [][Symbol.iterator],
+      });
+      return range;
+    };
+  }
 });

@@ -1,32 +1,38 @@
 import { renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useScrollIntoView } from "../useScrollIntoView";
 
 const mockScrollIntoView = vi.fn();
-let rafCallbacks: (() => void)[] = [];
+let rafCallbacks = new Map<number, () => void>();
+let nextRafId = 1;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  rafCallbacks = [];
+  rafCallbacks = new Map();
+  nextRafId = 1;
   vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
-    rafCallbacks.push(cb);
-    return rafCallbacks.length - 1;
+    const id = nextRafId++;
+    rafCallbacks.set(id, cb);
+    return id;
   });
   vi.stubGlobal("cancelAnimationFrame", (id: number) => {
-    rafCallbacks[id] = () => {};
+    rafCallbacks.delete(id);
   });
   window.HTMLElement.prototype.scrollIntoView = mockScrollIntoView;
 });
 
-const flushRAF = async () => {
-  rafCallbacks.forEach((cb) => {
-    cb();
-  });
-  rafCallbacks.forEach((cb) => {
-    cb();
-  });
-  rafCallbacks = [];
-  await new Promise((resolve) => setTimeout(resolve, 0));
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const flushRAF = () => {
+  const firstFrame = [...rafCallbacks.values()];
+  rafCallbacks.clear();
+  for (const cb of firstFrame) cb();
+
+  const secondFrame = [...rafCallbacks.values()];
+  rafCallbacks.clear();
+  for (const cb of secondFrame) cb();
 };
 
 describe("useScrollIntoView", () => {
@@ -36,7 +42,7 @@ describe("useScrollIntoView", () => {
     expect(result.current.current).toBeNull();
   });
 
-  it("calls scrollIntoView when trigger changes", async () => {
+  it("calls scrollIntoView when trigger changes", () => {
     const { result, rerender } = renderHook(
       ({ trigger }) => useScrollIntoView(trigger),
       {
@@ -48,7 +54,7 @@ describe("useScrollIntoView", () => {
     result.current.current = div;
 
     rerender({ trigger: 1 });
-    await flushRAF();
+    flushRAF();
 
     expect(mockScrollIntoView).toHaveBeenCalledExactlyOnceWith({
       behavior: "smooth",
@@ -56,7 +62,7 @@ describe("useScrollIntoView", () => {
     });
   });
 
-  it("does not call scrollIntoView when ref is null", async () => {
+  it("does not call scrollIntoView when ref is null", () => {
     const { rerender } = renderHook(
       ({ trigger }) => useScrollIntoView(trigger),
       {
@@ -65,11 +71,12 @@ describe("useScrollIntoView", () => {
     );
 
     rerender({ trigger: 1 });
+    flushRAF();
 
     expect(mockScrollIntoView).not.toHaveBeenCalled();
   });
 
-  it("uses custom options when provided", async () => {
+  it("uses custom options when provided", () => {
     const { result, rerender } = renderHook(
       ({ trigger, options }) => useScrollIntoView(trigger, options),
       {
@@ -91,7 +98,7 @@ describe("useScrollIntoView", () => {
       trigger: 1,
       options: { behavior: "auto", block: "start", inline: "center" } as const,
     });
-    await flushRAF();
+    flushRAF();
 
     expect(mockScrollIntoView).toHaveBeenCalledExactlyOnceWith({
       behavior: "auto",
@@ -100,7 +107,7 @@ describe("useScrollIntoView", () => {
     });
   });
 
-  it("calls scrollIntoView multiple times when trigger changes multiple times", async () => {
+  it("calls scrollIntoView multiple times when trigger changes multiple times", () => {
     const { result, rerender } = renderHook(
       ({ trigger }) => useScrollIntoView(trigger),
       {
@@ -112,13 +119,13 @@ describe("useScrollIntoView", () => {
     result.current.current = div;
 
     rerender({ trigger: 1 });
-    await flushRAF();
+    flushRAF();
 
     rerender({ trigger: 2 });
-    await flushRAF();
+    flushRAF();
 
     rerender({ trigger: 3 });
-    await flushRAF();
+    flushRAF();
 
     expect(mockScrollIntoView).toHaveBeenCalledTimes(3);
   });

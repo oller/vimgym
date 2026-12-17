@@ -1,16 +1,9 @@
-import { render } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithRouter } from "../../../../tests/helpers/renderWithProviders";
+import { LEVELS } from "../../../data/levels";
 import { useGameStore } from "../../../store/useGameStore";
 import { VimEditor } from "../VimEditor";
-
-// Mock nuqs router query hooks
-vi.mock("nuqs", () => ({
-  useQueryState: vi.fn().mockReturnValue(["delete-words", vi.fn()]),
-  parseAsString: {
-    withDefault: vi.fn().mockReturnThis(),
-    withOptions: vi.fn().mockReturnThis(),
-  },
-}));
 
 // Mock language extensions
 vi.mock("@codemirror/lang-html", () => ({ html: vi.fn(() => []) }));
@@ -18,10 +11,11 @@ vi.mock("@codemirror/lang-javascript", () => ({ javascript: vi.fn(() => []) }));
 vi.mock("@codemirror/lang-markdown", () => ({ markdown: vi.fn(() => []) }));
 vi.mock("@codemirror/lang-json", () => ({ json: vi.fn(() => []) }));
 
+import { html } from "@codemirror/lang-html";
+import { javascript } from "@codemirror/lang-javascript";
 import { json } from "@codemirror/lang-json";
 import { markdown } from "@codemirror/lang-markdown";
 
-// Need to mock getLevel for these tests
 vi.mock("../../../data/levels", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../../data/levels")>();
   return {
@@ -31,35 +25,60 @@ vi.mock("../../../data/levels", async (importOriginal) => {
       if (id === "test-js") return { id, language: "javascript" };
       if (id === "test-md") return { id, language: "markdown" };
       if (id === "test-json") return { id, language: "json" };
-      if (id === "test-default") return { id }; // No language specified
+      if (id === "test-default") return { id };
       return actual.getLevel(id);
     },
   };
 });
 
 describe("VimEditor - Language Switching", () => {
-  const originalStore = useGameStore.getState();
-
-  afterEach(() => {
+  beforeEach(() => {
     vi.clearAllMocks();
-    useGameStore.setState(originalStore);
+    useGameStore.getState().setLevel(LEVELS[0].id);
   });
 
-  it("loads markdown extension for markdown levels", () => {
+  it("loads markdown extension for markdown levels", async () => {
     useGameStore.setState({ currentLevel: "test-md", isCompleted: false });
-    render(<VimEditor />);
+    renderWithRouter(<VimEditor />);
+    await waitFor(() =>
+      expect(screen.getByRole("textbox")).toBeInTheDocument(),
+    );
     expect(markdown).toHaveBeenCalled();
   });
 
-  it("loads json extension for json levels", () => {
+  it("loads json extension for json levels", async () => {
     useGameStore.setState({ currentLevel: "test-json", isCompleted: false });
-    render(<VimEditor />);
+    renderWithRouter(<VimEditor />);
+    await waitFor(() =>
+      expect(screen.getByRole("textbox")).toBeInTheDocument(),
+    );
     expect(json).toHaveBeenCalled();
   });
 
-  it("defaults to markdown if no language is specified", () => {
+  it("loads html extension for html levels", async () => {
+    useGameStore.setState({ currentLevel: "test-html", isCompleted: false });
+    renderWithRouter(<VimEditor />);
+    await waitFor(() =>
+      expect(screen.getByRole("textbox")).toBeInTheDocument(),
+    );
+    expect(html).toHaveBeenCalled();
+  });
+
+  it("loads javascript extension for javascript levels", async () => {
+    useGameStore.setState({ currentLevel: "test-js", isCompleted: false });
+    renderWithRouter(<VimEditor />);
+    await waitFor(() =>
+      expect(screen.getByRole("textbox")).toBeInTheDocument(),
+    );
+    expect(javascript).toHaveBeenCalledWith({ jsx: true, typescript: true });
+  });
+
+  it("defaults to markdown if no language is specified", async () => {
     useGameStore.setState({ currentLevel: "test-default", isCompleted: false });
-    render(<VimEditor />);
+    renderWithRouter(<VimEditor />);
+    await waitFor(() =>
+      expect(screen.getByRole("textbox")).toBeInTheDocument(),
+    );
     expect(markdown).toHaveBeenCalled();
   });
 });

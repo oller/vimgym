@@ -2,12 +2,16 @@
 
 ## Environment
 
-Tests run in jsdom environment via Vitest. Config in `vitest.config.ts`, global setup in `tests/setup.ts`.
+Tests run via Vitest (`vitest.config.ts`) using `pool: "threads"` and global setup in `tests/setup.ts`.
+- Default environment is `jsdom` for component, hook, and integration tests.
+- Pure unit tests that do not touch DOM APIs should opt into Node at line 1 with `// @vitest-environment node`.
 
 ## Test File Layout
 
 - Unit/component tests: `src/**/__tests__/*.test.ts(x)` (co-located with source)
 - Integration tests: `tests/integration/*.test.tsx`
+- Shared render/provider helpers: `tests/helpers/renderWithProviders.tsx`
+- E2E smoke tests: `tests/e2e/*.spec.ts`
 
 ## Global Test Setup (`tests/setup.ts`)
 
@@ -15,10 +19,11 @@ The setup file handles several critical mocks automatically - do not duplicate t
 
 - Imports `@testing-library/jest-dom/vitest` for DOM matchers
 - Sets logger to `"silent"` (suppresses all output)
-- Stubs `fetch` globally to reject (prevents any real network calls)
-- Mocks the entire `src/lib/supabase/client` module
-- Mocks `localStorage` with an in-memory implementation
-- Patches `document.createRange` and `getBoundingClientRect` for CodeMirror layout
+- Mocks `varlock/env` with empty Supabase strings
+- Stubs `fetch` globally to reject in `beforeEach` (prevents any real network calls)
+- Mocks `src/lib/supabase/client` (`getSupabaseClient` as a `vi.fn()` reset in `beforeEach`)
+- Provides and clears an in-memory `localStorage` mock in `beforeEach`
+- Stubs `scrollIntoView`, default `ResizeObserver`, and `document.createRange` in jsdom
 
 ## Store State Reset
 
@@ -38,40 +43,42 @@ afterEach(() => {
 });
 ```
 
-## Rendering with Router
+## Rendering with Providers
 
-Integration tests require `<NuqsAdapter>` for components that use `useLevelId` (URL state). Use the shared `renderWithRouter` helper:
+Integration and component tests that use `useLevelId` (URL state via `nuqs`) or React Query should use `tests/helpers/renderWithProviders.tsx`:
 
 ```typescript
-import { renderWithRouter } from "../helpers/renderWithRouter";
+import {
+  createTestQueryClient,
+  renderWithProviders,
+  renderWithRouter,
+} from "../helpers/renderWithProviders";
 
-renderWithRouter(<MyComponent />);
+renderWithRouter(<VimEditor />);
+renderWithProviders(<LevelSelector />);
 ```
+
+Always create a fresh `QueryClient` per test via `createTestQueryClient()` or `renderWithProviders()` instead of sharing a module-level instance.
 
 ## API Tests
 
-The Supabase client is a module-level singleton. To get a fresh module after mock setup, use dynamic imports:
+`tests/setup.ts` mocks `src/lib/supabase/client` with `getSupabaseClient` as a `vi.fn()` and resets it before every test. Import API functions statically and override `vi.mocked(getSupabaseClient).mockReturnValue(...)` per test:
 
 ```typescript
-vi.mock("../../lib/supabase/client");
+import { getSupabaseClient } from "../../lib/supabase/client";
+import { getPlayerDashboard } from "../index";
 
-beforeEach(async () => {
-  vi.mocked(getSupabaseClient).mockReturnValue(mockClient);
-  // Re-import after mock is set up
-  const { getPlayerDashboard } = await import("../index");
-  // ...
-});
+vi.mocked(getSupabaseClient).mockReturnValue(mockClient);
 ```
 
 ## React State Updates
 
-Wrap React state updates in `act()` to avoid warnings. Note that `userEvent` actions are already wrapped in `act()` internally by Testing Library, but manual store updates or complex async flows may still need it:
+Do not suppress React `act(...)` warnings. Note that `userEvent` actions are already wrapped in `act()` internally by Testing Library, while manual store updates or direct imperative calls (`Vim.handleKey`, `Vim.handleEx`) need `act()`:
 
 ```typescript
 import { act } from "@testing-library/react";
 
-await act(async () => {
-  // Manual state updates or non-userEvent triggers
+act(() => {
   useGameStore.getState().setLevel("some-level");
 });
 ```

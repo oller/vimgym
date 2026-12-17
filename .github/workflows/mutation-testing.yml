@@ -39,7 +39,7 @@ jobs:
           path: |
             packages/vimsplain/reports/mutation/baseline.json
             packages/vimsplain/reports/stryker-incremental.json
-          key: stryker-weekly-baseline-${{ github.sha }}
+          key: stryker-weekly-baseline-${{ github.sha }}-${{ github.run_id }}
           restore-keys: |
             stryker-weekly-baseline-
 
@@ -74,7 +74,7 @@ jobs:
           path: |
             packages/vimsplain/reports/mutation/baseline.json
             packages/vimsplain/reports/stryker-incremental.json
-          key: stryker-weekly-baseline-${{ github.sha }}
+          key: stryker-weekly-baseline-${{ github.sha }}-${{ github.run_id }}
 
       - name: Upload mutation report artifact
         uses: actions/upload-artifact@v7

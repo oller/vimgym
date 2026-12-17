@@ -36,6 +36,9 @@ jobs:
       - name: Check unused code (knip)
         run: pnpm knip
 
+      - name: Check em dashes
+        run: pnpm check:em-dashes
+
       - name: Typecheck vimsplain
         run: pnpm --filter vimsplain typecheck
 
@@ -50,6 +53,9 @@ jobs:
 
       - name: Test app
         run: pnpm test:run
+
+      - name: Build app
+        run: pnpm build
 
   smoke:
     name: Smoke Test (Netlify Preview)

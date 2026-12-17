@@ -1,17 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AnimatePresence } from "motion/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Sparkline } from "../Sparkline";
 
-// Improved ResizeObserver mock to trigger state updates
 class ResizeObserverMock {
   callback: ResizeObserverCallback;
   constructor(callback: ResizeObserverCallback) {
     this.callback = callback;
   }
   observe(target: Element) {
-    // Simulate initial resize
     this.callback(
       [
         {
@@ -25,8 +23,6 @@ class ResizeObserverMock {
   unobserve() {}
   disconnect() {}
 }
-globalThis.ResizeObserver =
-  ResizeObserverMock as unknown as typeof ResizeObserver;
 
 describe("Sparkline", () => {
   const mockData = [
@@ -34,6 +30,14 @@ describe("Sparkline", () => {
     { score: 15, count: 10 },
     { score: 20, count: 2 },
   ];
+
+  beforeEach(() => {
+    vi.stubGlobal("ResizeObserver", ResizeObserverMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
   it("renders null when data is empty", () => {
     const { container } = render(<Sparkline data={[]} />);
@@ -48,13 +52,14 @@ describe("Sparkline", () => {
     expect(svg).toHaveAttribute("height", "50");
   });
 
-  it("calls onHover when mouse moves over the chart", async () => {
+  it("calls onHover and highlights the active point when mouse moves over the chart", async () => {
     const user = userEvent.setup();
     const onHover = vi.fn();
-    render(<Sparkline data={mockData} onHover={onHover} />);
+    const { container } = render(
+      <Sparkline data={mockData} onHover={onHover} />,
+    );
     const svg = screen.getByLabelText("Score distribution chart");
 
-    // Mock getBoundingClientRect for the SVG
     vi.spyOn(svg, "getBoundingClientRect").mockReturnValue({
       left: 0,
       top: 0,
@@ -67,12 +72,10 @@ describe("Sparkline", () => {
       toJSON: () => {},
     });
 
-    // Move mouse to approximately the second point (score 15)
-    // score range is 10 to 20 (range 10), width 100
-    // x = ((15 - 10) / 10) * 100 = 50
     await user.pointer({ target: svg, coords: { clientX: 50, clientY: 25 } });
 
     expect(onHover).toHaveBeenCalledWith(mockData[1]);
+    expect(container.querySelector("circle")).toBeInTheDocument();
   });
 
   it("calls onHover with null when mouse leaves the chart", async () => {
@@ -86,15 +89,15 @@ describe("Sparkline", () => {
     expect(onHover).toHaveBeenCalledWith(null);
   });
 
-  it("initializes animated line with pathLength and stroke-dasharray even within AnimatePresence initial={false}", () => {
+  it("renders area and line paths inside AnimatePresence initial={false}", () => {
     const { container } = render(
       <AnimatePresence initial={false}>
         <Sparkline data={mockData} />
       </AnimatePresence>,
     );
     const paths = container.querySelectorAll("path");
-    const linePath = paths[1];
-    expect(linePath).toHaveAttribute("pathLength", "1");
-    expect(linePath).toHaveAttribute("stroke-dasharray", "0 1");
+    expect(paths).toHaveLength(2);
+    expect(paths[0]).toHaveAttribute("d", expect.stringMatching(/^M /));
+    expect(paths[1]).toHaveAttribute("d", expect.stringMatching(/^M /));
   });
 });

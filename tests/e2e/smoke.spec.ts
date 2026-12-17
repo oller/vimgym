@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("production smoke: solve level 1, advance to level 2, zero runtime errors", async ({
+test("production smoke: solve level 1, verify motion log, reset, and open about modal", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -21,9 +21,19 @@ test("production smoke: solve level 1, advance to level 2, zero runtime errors",
     page.getByRole("heading", { name: "Level Complete" }),
   ).toBeVisible();
   await expect(page.getByLabel("keystrokes")).toContainText("6");
+  await expect(page.getByText(/find 's'/i)).toBeVisible();
 
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/levelId=typos-galore/);
+
+  await page.getByRole("button", { name: "Reset Level" }).click();
+  await expect(page.getByText("Start typing...")).toBeVisible();
+
+  await page.getByRole("button", { name: "About", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
 
   expect(errors).toEqual([]);
 });

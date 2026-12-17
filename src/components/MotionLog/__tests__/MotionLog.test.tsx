@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useGameStore } from "../../../store/useGameStore";
 import { MotionLog } from "../MotionLog";
@@ -49,5 +50,22 @@ describe("MotionLog", () => {
 
     expect(screen.queryByText("Start typing...")).not.toBeInTheDocument();
     expect(screen.getByText("move line down")).toBeInTheDocument();
+  });
+
+  it("opens and closes the motion log info modal", async () => {
+    const user = userEvent.setup();
+    render(<MotionLog />);
+
+    await user.click(
+      screen.getByRole("button", { name: /about the motion log/i }),
+    );
+    expect(
+      screen.getByRole("heading", { name: "The Motion Log" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 });
