@@ -29,7 +29,7 @@ test("production smoke: solve level 1, verify motion log, reset, and open about 
   await page.getByRole("button", { name: "Reset Level" }).click();
   await expect(page.getByText("Start typing...")).toBeVisible();
 
-  await page.getByRole("button", { name: "About" }).click();
+  await page.getByRole("button", { name: "About", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await page.keyboard.press("Escape");
