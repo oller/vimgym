@@ -1,13 +1,7 @@
 import type { Level, LevelCategory } from "../data/levels";
+import { LEVEL_CATEGORIES } from "../data/levels";
 
-export const CATEGORY_ORDER: LevelCategory[] = [
-  "Deletion & Insertion",
-  "Text Objects",
-  "Visual Mode",
-  "Search & Replace",
-  "Navigation & Editing",
-  "Macros & Registers",
-];
+export const CATEGORY_ORDER = LEVEL_CATEGORIES;
 
 type LevelGroup = {
   category: LevelCategory;
@@ -18,8 +12,12 @@ export const groupLevelsByCategory = (levels: Level[]): LevelGroup[] => {
   const map = new Map<LevelCategory, Level[]>();
 
   for (const level of levels) {
-    const existing = map.get(level.category) ?? [];
-    map.set(level.category, [...existing, level]);
+    let existing = map.get(level.category);
+    if (!existing) {
+      existing = [];
+      map.set(level.category, existing);
+    }
+    existing.push(level);
   }
 
   return CATEGORY_ORDER.filter((cat) => map.has(cat)).map((cat) => ({

@@ -13,10 +13,19 @@ export const CrtEffect = ({ children }: CrtEffectProps) => {
   const [wasPoweredOff, setWasPoweredOff] = useState(isPoweredOff);
   const hasBeenPoweredOffRef = useRef(false);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const focusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   if (isPoweredOff && !wasPoweredOff) {
     setWasPoweredOff(true);
   }
+
+  useEffect(() => {
+    return () => {
+      if (focusTimeoutRef.current !== null) {
+        clearTimeout(focusTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (isPoweredOff) {
@@ -35,9 +44,15 @@ export const CrtEffect = ({ children }: CrtEffectProps) => {
 
   // Focus the resume button when the animation completes, or restore focus when powering back on
   const handleAnimationComplete = () => {
+    if (focusTimeoutRef.current !== null) {
+      clearTimeout(focusTimeoutRef.current);
+      focusTimeoutRef.current = null;
+    }
+
     if (isPoweredOff) {
-      setTimeout(() => {
+      focusTimeoutRef.current = setTimeout(() => {
         buttonRef.current?.focus();
+        focusTimeoutRef.current = null;
       }, 100);
     } else if (hasBeenPoweredOffRef.current) {
       hasBeenPoweredOffRef.current = false;
@@ -94,7 +109,7 @@ export const CrtEffect = ({ children }: CrtEffectProps) => {
         initial={false}
         onAnimationComplete={handleAnimationComplete}
         transition={{
-          duration: isPoweredOff ? 0.6 : 0.6,
+          duration: 0.6,
           times: isPoweredOff ? [0, 0.6, 1] : [0, 0.4, 1],
           ease: "easeInOut",
         }}
@@ -131,7 +146,7 @@ export const CrtEffect = ({ children }: CrtEffectProps) => {
 
             {/* Noise */}
             <div
-              className="absolute inset-0 pointer-events-none opacity-[0.03] animate-noise"
+              className="absolute inset-0 pointer-events-none opacity-[0.03]"
               style={{
                 backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
               }}

@@ -20,6 +20,30 @@ describe("analytics", () => {
       expect(localStorage.getItem("vimgym-user-id")).toBe(firstId);
       expect(getUserId()).toBe(firstId);
     });
+
+    it("falls back to an in-memory ID when localStorage throws", () => {
+      const getSpy = vi
+        .spyOn(localStorage, "getItem")
+        .mockImplementation(() => {
+          throw new Error("SecurityError");
+        });
+      const setSpy = vi
+        .spyOn(localStorage, "setItem")
+        .mockImplementation(() => {
+          throw new Error("SecurityError");
+        });
+
+      const id1 = getUserId();
+      const id2 = getUserId();
+
+      expect(id1).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+      );
+      expect(id2).toBe(id1);
+
+      getSpy.mockRestore();
+      setSpy.mockRestore();
+    });
   });
 
   describe("submitCompletionAnalytics", () => {

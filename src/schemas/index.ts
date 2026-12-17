@@ -17,3 +17,14 @@ export const playerDashboardSchema = z.record(
 );
 
 export type PlayerDashboard = z.infer<typeof playerDashboardSchema>;
+
+export const levelScoreDistributionSchema = z.array(
+  z.object({
+    score: z.number(),
+    count: z.number(),
+  }),
+);
+
+export type LevelScoreDistribution = z.infer<
+  typeof levelScoreDistributionSchema
+>;

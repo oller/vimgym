@@ -32,6 +32,9 @@ const getInitialLevelId = (): string => {
   return LEVELS[0].id;
 };
 
+const normalizeForComparison = (text: string): string =>
+  text.replace(/\r\n/g, "\n").trimEnd();
+
 const initialLevel = getLevel(getInitialLevelId()) ?? LEVELS[0];
 
 export const useGameStore = create<GameState>()(
@@ -60,11 +63,17 @@ export const useGameStore = create<GameState>()(
     },
 
     updateText: (text) => {
-      const { targetText, currentLevel, history } = get();
-      const isCompleted = text.trim() === targetText.trim();
+      const {
+        targetText,
+        currentLevel,
+        history,
+        isCompleted: wasCompleted,
+      } = get();
+      const isCompleted =
+        normalizeForComparison(text) === normalizeForComparison(targetText);
       set({ currentText: text, isCompleted });
 
-      if (isCompleted) {
+      if (!wasCompleted && isCompleted) {
         // Submit analytics (fire and forget)
         const currentScore = history.length;
         submitCompletionAnalytics(currentLevel, currentScore, history);

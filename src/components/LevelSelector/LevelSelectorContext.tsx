@@ -3,7 +3,7 @@ import type { PlayerDashboard } from "../../schemas";
 
 type LevelSelectorContextValue = {
   currentLevel: string;
-  dashboard: Record<string, PlayerDashboard[string]>;
+  dashboard: PlayerDashboard;
   onSelect: (id: string) => void;
   scrollRef: React.RefObject<HTMLDivElement | null>;
 };

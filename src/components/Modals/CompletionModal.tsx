@@ -9,6 +9,7 @@ import { Modal } from "./Modal";
 type CompletionModalProps = {
   onNext: () => void;
   hasNextLevel: boolean;
+  onClose?: () => void;
 };
 
 const CONFETTI_COLORS = [
@@ -29,6 +30,7 @@ const createConfettiParticles = () =>
 export const CompletionModal = ({
   onNext,
   hasNextLevel,
+  onClose,
 }: CompletionModalProps) => {
   const [history] = useState(() => useGameStore.getState().history);
   const [currentLevel] = useState(() => useGameStore.getState().currentLevel);
@@ -41,8 +43,14 @@ export const CompletionModal = ({
   const { data: dashboard = {} } = usePlayerDashboard(userId);
   const levelStats = dashboard[currentLevel];
   const bestScore = levelStats?.user?.best;
+  const [initialBest, setInitialBest] = useState<number | null | undefined>(
+    () => levelStats?.user?.best,
+  );
+  if (initialBest === undefined && bestScore !== undefined) {
+    setInitialBest(bestScore);
+  }
   const isNewBest =
-    bestScore != null && history.length > 0 && history.length < bestScore;
+    initialBest != null && history.length > 0 && history.length < initialBest;
 
   useEffect(() => {
     const timer = setTimeout(() => setShowConfetti(false), 3000);
@@ -69,7 +77,8 @@ export const CompletionModal = ({
     <Modal
       ariaLabelledBy={titleId}
       className="border-tokyo-night-turquoise max-w-sm text-center"
-      showCloseButton={false}
+      onClose={!hasNextLevel ? onClose : undefined}
+      showCloseButton={!hasNextLevel && Boolean(onClose)}
     >
       <motion.h2
         animate={{ y: 0, opacity: 1 }}
@@ -84,7 +93,7 @@ export const CompletionModal = ({
 
       <motion.div
         animate={{ opacity: 1 }}
-        className="space-y-4 font"
+        className="space-y-4"
         initial={{ opacity: 0 }}
         transition={{ delay: 0.2 }}
       >

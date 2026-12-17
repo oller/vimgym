@@ -5,9 +5,20 @@ test("production smoke: solve level 1, verify motion log, reset, and open about 
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") {
+      errors.push(msg.text());
+    }
+  });
 
-  // Block third-party analytics script from throwing on non-production preview domains
-  await page.route("**/*vexo.co/**", (route) => route.abort());
+  // Fulfill third-party analytics script with an empty JS response to avoid console/network errors
+  await page.route("**/*vexo.co/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/javascript",
+      body: "",
+    }),
+  );
 
   await page.goto("/");
 

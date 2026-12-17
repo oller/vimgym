@@ -116,4 +116,17 @@ describe("LevelSelector", () => {
     );
     expect(useGameStore.getState().currentLevel).toBe(LEVELS[0].id);
   });
+
+  it("allows collapsing the active level's own category", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<LevelSelector />);
+
+    const activeCategoryBtn = screen.getByRole("button", {
+      name: /deletion & insertion/i,
+    });
+    expect(activeCategoryBtn).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(activeCategoryBtn);
+    expect(activeCategoryBtn).toHaveAttribute("aria-expanded", "false");
+  });
 });

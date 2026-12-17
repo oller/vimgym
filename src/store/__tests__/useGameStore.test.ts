@@ -108,4 +108,25 @@ describe("useGameStore", () => {
     useGameStore.getState().setPoweredOff(false);
     expect(useGameStore.getState().isPoweredOff).toBe(false);
   });
+
+  it("preserves leading indentation when checking visual-block-insert completion", () => {
+    const spy = vi
+      .spyOn(analytics, "submitCompletionAnalytics")
+      .mockResolvedValue(undefined);
+    const { setLevel, updateText } = useGameStore.getState();
+
+    setLevel("visual-block-insert");
+    updateText("name: John\n  age: 30\n  city: Paris");
+    expect(useGameStore.getState().isCompleted).toBe(false);
+    expect(spy).not.toHaveBeenCalled();
+
+    updateText("  name: John\n  age: 30\n  city: Paris");
+    expect(useGameStore.getState().isCompleted).toBe(true);
+    expect(spy).toHaveBeenCalledTimes(1);
+
+    // Subsequent edits while already completed do not re-submit analytics
+    updateText("  name: John\n  age: 30\n  city: Paris\n");
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+  });
 });

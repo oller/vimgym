@@ -3,7 +3,7 @@ import { getLevelScoreDistribution, getPlayerDashboard } from "../../api";
 import type { PlayerDashboard } from "../../schemas";
 
 export const usePlayerDashboard = (userId: string | null) => {
-  return useQuery<Record<string, PlayerDashboard[string]>>({
+  return useQuery<PlayerDashboard>({
     queryKey: ["playerDashboard", userId],
     queryFn: () => {
       // Even if userId is null, we can return generic stats?

@@ -12,6 +12,14 @@ export default defineConfig({
     // In dev, resolve workspace packages to their TypeScript source directly.
     // The "source" condition is set in packages/vimsplain/package.json exports.
     conditions: ["source"],
+    dedupe: [
+      "@lezer/common",
+      "@lezer/highlight",
+      "@codemirror/state",
+      "@codemirror/view",
+      "@codemirror/language",
+      "@codemirror/autocomplete",
+    ],
   },
   define: {
     __COMMIT_HASH__: JSON.stringify(commitHash),
