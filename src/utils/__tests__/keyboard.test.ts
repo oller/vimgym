@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { SPECIAL_KEYS } from "vimsplain";
 import { describe, expect, it } from "vitest";
 import {

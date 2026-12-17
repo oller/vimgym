@@ -1,8 +1,11 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useGameStore } from "../../store/useGameStore";
 import { CrtEffect } from "../CrtEffect";
+
+const renderCrt = (ui: ReactNode) => render(ui);
 
 describe("CrtEffect", () => {
   beforeEach(() => {
@@ -10,7 +13,7 @@ describe("CrtEffect", () => {
   });
 
   it("renders children in normal powered on state", () => {
-    render(
+    renderCrt(
       <CrtEffect>
         <div data-testid="app-content">VimGym Active</div>
       </CrtEffect>,
@@ -23,13 +26,15 @@ describe("CrtEffect", () => {
   it("shows SIGNAL LOST and Reconnect button when powered off", async () => {
     const user = userEvent.setup();
 
-    render(
+    renderCrt(
       <CrtEffect>
         <div data-testid="app-content">VimGym Active</div>
       </CrtEffect>,
     );
 
-    useGameStore.setState({ isPoweredOff: true });
+    act(() => {
+      useGameStore.setState({ isPoweredOff: true });
+    });
 
     expect(await screen.findByText("SIGNAL LOST")).toBeInTheDocument();
     const reconnectBtn = screen.getByRole("button", { name: /reconnect/i });
@@ -42,7 +47,7 @@ describe("CrtEffect", () => {
   it("restores focus to previous element on reconnect", async () => {
     const user = userEvent.setup();
 
-    render(
+    renderCrt(
       <CrtEffect>
         <button data-testid="editor-sim" type="button">
           Editor
@@ -54,7 +59,9 @@ describe("CrtEffect", () => {
     editorBtn.focus();
     expect(editorBtn).toHaveFocus();
 
-    useGameStore.setState({ isPoweredOff: true });
+    act(() => {
+      useGameStore.setState({ isPoweredOff: true });
+    });
 
     const reconnectBtn = await screen.findByRole("button", {
       name: /reconnect/i,
@@ -70,13 +77,15 @@ describe("CrtEffect", () => {
   it("falls back to focusing .cm-content on reconnect if previous element is not available", async () => {
     const user = userEvent.setup();
 
-    render(
+    renderCrt(
       <CrtEffect>
         <textarea className="cm-content" data-testid="editor-element" />
       </CrtEffect>,
     );
 
-    useGameStore.setState({ isPoweredOff: true });
+    act(() => {
+      useGameStore.setState({ isPoweredOff: true });
+    });
 
     const reconnectBtn = await screen.findByRole("button", {
       name: /reconnect/i,

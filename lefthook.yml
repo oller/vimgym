@@ -1,15 +1,17 @@
 pre-commit:
-  parallel: true
+  parallel: false
   commands:
-    tsc:
-      run: pnpm tsc
-    knip:
-      run: pnpm knip
-    no-em-dashes:
-      run: pnpm check:em-dashes
     lint:
       glob:
-        - "*.{js,ts,jsx,tsx,json,css}"
+        - "*.{js,mjs,ts,jsx,tsx,json,css}"
         - "!env.d.ts"
       run: pnpm biome check --fix --no-errors-on-unmatched {staged_files}
       stage_fixed: true
+    no-em-dashes:
+      run: pnpm check:em-dashes
+    tsc:
+      run: pnpm tsc
+    tsc-vimsplain:
+      run: pnpm --filter vimsplain typecheck
+    knip:
+      run: pnpm knip

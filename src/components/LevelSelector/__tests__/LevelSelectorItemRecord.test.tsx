@@ -1,13 +1,7 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { LevelSelectorItemRecord } from "../LevelSelectorItemRecord";
-
-globalThis.ResizeObserver ??= class ResizeObserver {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-};
 
 describe("LevelSelectorItemRecord", () => {
   it("renders nothing when globalBest is missing", () => {
@@ -62,9 +56,11 @@ describe("LevelSelectorItemRecord", () => {
     render(<LevelSelectorItemRecord bestScoreLog={[]} globalBest={5} />);
 
     await user.hover(screen.getByRole("button", { name: /trophy/i }));
-
-    await waitFor(() => {
-      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    // Wait past Radix Tooltip delayDuration (40ms) so a regression cannot pass vacuously
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 80));
     });
+
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 });

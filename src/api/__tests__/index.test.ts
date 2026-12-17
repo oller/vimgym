@@ -1,9 +1,9 @@
+// @vitest-environment node
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getSupabaseClient } from "../../lib/supabase/client";
 import type { Database } from "../../types/database";
-
-vi.mock("../../lib/supabase/client");
+import { getLevelScoreDistribution, getPlayerDashboard } from "../index";
 
 describe("API", () => {
   beforeEach(() => {
@@ -13,7 +13,6 @@ describe("API", () => {
   describe("getPlayerDashboard", () => {
     it("returns empty object when Supabase is not configured", async () => {
       vi.mocked(getSupabaseClient).mockReturnValue(null);
-      const { getPlayerDashboard } = await import("../index");
       const result = await getPlayerDashboard("user-1");
       expect(result).toEqual({});
     });
@@ -28,7 +27,6 @@ describe("API", () => {
       vi.mocked(getSupabaseClient).mockReturnValue(
         mockClient as unknown as SupabaseClient<Database>,
       );
-      const { getPlayerDashboard } = await import("../index");
 
       const result = await getPlayerDashboard("user-1");
       expect(result).toEqual({});
@@ -65,7 +63,6 @@ describe("API", () => {
       vi.mocked(getSupabaseClient).mockReturnValue(
         mockClient as unknown as SupabaseClient<Database>,
       );
-      const { getPlayerDashboard } = await import("../index");
 
       const result = await getPlayerDashboard("user-1");
 
@@ -89,7 +86,6 @@ describe("API", () => {
       vi.mocked(getSupabaseClient).mockReturnValue(
         mockClient as unknown as SupabaseClient<Database>,
       );
-      const { getPlayerDashboard } = await import("../index");
 
       expect(await getPlayerDashboard("user-1")).toEqual({});
     });
@@ -98,7 +94,6 @@ describe("API", () => {
   describe("getLevelScoreDistribution", () => {
     it("returns empty array when Supabase is not configured", async () => {
       vi.mocked(getSupabaseClient).mockReturnValue(null);
-      const { getLevelScoreDistribution } = await import("../index");
       expect(await getLevelScoreDistribution("delete-words")).toEqual([]);
     });
 
@@ -113,7 +108,6 @@ describe("API", () => {
       vi.mocked(getSupabaseClient).mockReturnValue(
         mockClient as unknown as SupabaseClient<Database>,
       );
-      const { getLevelScoreDistribution } = await import("../index");
 
       expect(await getLevelScoreDistribution("delete-words")).toEqual(mockDist);
       expect(mockClient.rpc).toHaveBeenCalledWith(
@@ -130,7 +124,6 @@ describe("API", () => {
       vi.mocked(getSupabaseClient).mockReturnValue(
         mockClient as unknown as SupabaseClient<Database>,
       );
-      const { getLevelScoreDistribution } = await import("../index");
 
       await expect(
         getLevelScoreDistribution("delete-words"),

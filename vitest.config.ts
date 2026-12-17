@@ -1,14 +1,19 @@
-import { configDefaults, defineConfig, mergeConfig } from "vitest/config";
-import viteConfig from "./vite.config.ts";
+import react from "@vitejs/plugin-react";
+import { configDefaults, defineConfig } from "vitest/config";
 
-export default mergeConfig(
-  viteConfig,
-  defineConfig({
-    test: {
-      environment: "jsdom",
-      globals: true,
-      setupFiles: ["./tests/setup.ts"],
-      exclude: [...configDefaults.exclude, "packages/**", "tests/e2e/**"],
-    },
-  }),
-);
+export default defineConfig({
+  resolve: {
+    conditions: ["source"],
+  },
+  define: {
+    __COMMIT_HASH__: JSON.stringify("test"),
+  },
+  plugins: [react()],
+  test: {
+    environment: "jsdom",
+    pool: "threads",
+    globals: true,
+    setupFiles: ["./tests/setup.ts"],
+    exclude: [...configDefaults.exclude, "packages/**", "tests/e2e/**"],
+  },
+});

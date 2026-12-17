@@ -1,17 +1,13 @@
 import { EditorView } from "@codemirror/view";
 import { getCM, Vim } from "@replit/codemirror-vim";
-import { render, screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { NuqsAdapter } from "nuqs/adapters/react";
 import { SPECIAL_KEYS } from "vimsplain";
 import { beforeEach, describe, expect, it } from "vitest";
+import { renderWithRouter } from "../../../../tests/helpers/renderWithProviders";
 import { LEVELS } from "../../../data/levels";
 import { useGameStore } from "../../../store/useGameStore";
 import { VimEditor } from "../VimEditor";
-
-const renderWithRouter = (component: React.ReactNode) => {
-  return render(<NuqsAdapter>{component}</NuqsAdapter>);
-};
 
 describe("VimEditor Keypress Logging", () => {
   beforeEach(() => {
@@ -32,19 +28,21 @@ describe("VimEditor Keypress Logging", () => {
     const user = userEvent.setup();
     renderWithRouter(<VimEditor />);
 
-    // Get the editor
     const textbox = await screen.findByRole("textbox");
     await user.click(textbox);
 
-    // Simulate typing
-    const keys = ["h", "e", "l", "l", "o"];
-    await user.keyboard("hello");
+    // Enter insert mode with 'i', then type 'hello'
+    await user.keyboard("ihello");
 
-    // Check that all keys were logged
-    const history = useGameStore.getState().history;
-    // Note: userEvent.keyboard handles the sequence.
-    // If it types 'hello', it will fire keydown for each character.
-    expect(history).toEqual(keys);
+    expect(useGameStore.getState().history).toEqual([
+      "i",
+      "h",
+      "e",
+      "l",
+      "l",
+      "o",
+    ]);
+    expect(useGameStore.getState().currentText).toContain("hello");
   });
 
   it("logs special keys with normalized names", async () => {
@@ -121,12 +119,14 @@ describe("VimEditor Keypress Logging", () => {
     if (!cm) return;
 
     // Mobile keyboards fire keydown with key="Unidentified", then Vim.handleKey processes the key
-    textbox.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Unidentified", bubbles: true }),
-    );
-    Vim.handleKey(cm, "w", "input");
-    Vim.handleKey(cm, " ", "input");
-    Vim.handleKey(cm, "<Esc>", "input");
+    act(() => {
+      textbox.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Unidentified", bubbles: true }),
+      );
+      Vim.handleKey(cm, "w", "input");
+      Vim.handleKey(cm, " ", "input");
+      Vim.handleKey(cm, "<Esc>", "input");
+    });
 
     // " " maps internally in Vim to 'l' at depth > 1; only top-level keys should be logged
     expect(useGameStore.getState().history).toEqual([
@@ -146,18 +146,27 @@ describe("VimEditor Keypress Logging", () => {
     if (!cm?.state.vim) return;
     const vimCm = cm as Parameters<typeof Vim.handleEx>[0];
 
-    useGameStore.getState().addKeyStroke("x");
-    Vim.handleEx(vimCm, "e");
+    act(() => {
+      useGameStore.getState().addKeyStroke("x");
+      Vim.handleEx(vimCm, "e");
+    });
     expect(useGameStore.getState().history).toEqual([]);
     expect(useGameStore.getState().resetCount).toBe(1);
 
     // Navigate to level 2 with :e 2
-    Vim.handleEx(vimCm, "e 2");
+    act(() => {
+      Vim.handleEx(vimCm, "e 2");
+    });
     expect(useGameStore.getState().currentLevel).toBe(LEVELS[1].id);
+    await screen.findByRole("textbox");
 
     // Out-of-bounds or invalid :e args are ignored
-    Vim.handleEx(vimCm, "e 999");
-    Vim.handleEx(vimCm, "e abc");
+    act(() => {
+      Vim.handleEx(vimCm, "e 0");
+      Vim.handleEx(vimCm, "e -1");
+      Vim.handleEx(vimCm, "e 999");
+      Vim.handleEx(vimCm, "e abc");
+    });
     expect(useGameStore.getState().currentLevel).toBe(LEVELS[1].id);
   });
 
@@ -172,7 +181,9 @@ describe("VimEditor Keypress Logging", () => {
       expect(cm?.state.vim).toBeTruthy();
       if (!cm?.state.vim) return;
 
-      Vim.handleEx(cm as Parameters<typeof Vim.handleEx>[0], cmd);
+      act(() => {
+        Vim.handleEx(cm as Parameters<typeof Vim.handleEx>[0], cmd);
+      });
       expect(useGameStore.getState().isPoweredOff).toBe(true);
     },
   );
