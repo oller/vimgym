@@ -13,7 +13,7 @@ export const MotionLogList = ({ children, count }: MotionLogListProps) => {
   });
 
   return (
-    <div className="flex-1 overflow-y-auto scrollbar-thin font-roboto-mono text-sm space-y-1 max-h-30">
+    <div className="flex-1 overflow-y-auto thin-scrollbar font-roboto-mono text-sm space-y-1 max-h-30">
       {children}
       {/* Dummy element to scroll into view - moved outside flex container to ensure it's at the very bottom */}
       <div className="size-0" ref={scrollRef} />

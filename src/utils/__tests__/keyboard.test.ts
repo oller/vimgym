@@ -113,10 +113,14 @@ describe("normalizeKeydownEvent", () => {
     ).toBe(SPECIAL_KEYS.CTRL_B);
   });
 
-  it("leaves unmapped modifier combinations alone (returning original key string)", () => {
+  it("returns null for unmapped modifier combinations and non-Vim keys", () => {
     expect(
       normalizeKeydownEvent({ key: "a", ctrlKey: true } as KeyboardEvent),
-    ).toBe("a");
+    ).toBeNull();
+    expect(normalizeKeydownEvent({ key: "F12" } as KeyboardEvent)).toBeNull();
+    expect(normalizeKeydownEvent({ key: "Home" } as KeyboardEvent)).toBeNull();
+    expect(normalizeKeydownEvent({ key: "End" } as KeyboardEvent)).toBeNull();
+    expect(normalizeKeydownEvent({ key: "Dead" } as KeyboardEvent)).toBeNull();
   });
 
   it("normalizes standalone special keys", () => {

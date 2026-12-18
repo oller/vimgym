@@ -44,8 +44,10 @@ export const Logo = () => {
 
   return (
     <h1>
+      <span className="sr-only">VimGym</span>
       <motion.div
         animate={{ opacity: 1 }}
+        aria-hidden="true"
         className="relative text-xl font-roboto-mono cursor-default select-none"
         initial={{ opacity: 0 }}
         onHoverEnd={() => setCursorIndex(null)}

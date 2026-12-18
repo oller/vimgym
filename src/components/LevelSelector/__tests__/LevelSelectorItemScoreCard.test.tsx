@@ -1,3 +1,4 @@
+import * as Tooltip from "@radix-ui/react-tooltip";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -19,12 +20,15 @@ const makeScore = (
   },
 });
 
+const renderCard = (ui: React.ReactElement) =>
+  render(<Tooltip.Provider>{ui}</Tooltip.Provider>);
+
 describe("LevelSelectorItemScoreCard", () => {
   it("renders level index and name, and calls onClick when clicked", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
 
-    render(
+    renderCard(
       <LevelSelectorItemScoreCard
         index={1}
         isCurrentLevel={false}
@@ -47,7 +51,7 @@ describe("LevelSelectorItemScoreCard", () => {
     [49, "Bottom 49%"],
     [0.4, "Bottom 1%"],
   ])("formats percentile %s as %s", (percentile, expectedLabel) => {
-    render(
+    renderCard(
       <LevelSelectorItemScoreCard
         index={1}
         isCurrentLevel={false}
@@ -63,7 +67,7 @@ describe("LevelSelectorItemScoreCard", () => {
   });
 
   it("hides percentile and uses gold styling on perfect score", () => {
-    render(
+    renderCard(
       <LevelSelectorItemScoreCard
         index={1}
         isCurrentLevel
@@ -82,7 +86,7 @@ describe("LevelSelectorItemScoreCard", () => {
   });
 
   it("hides percentile when percentile is null", () => {
-    render(
+    renderCard(
       <LevelSelectorItemScoreCard
         index={1}
         isCurrentLevel={false}

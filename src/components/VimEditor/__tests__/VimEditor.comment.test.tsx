@@ -79,4 +79,20 @@ describe("VimEditor Comment Operator", () => {
     expect(lines[2]).toMatch(/^\/\/ ?const c = 3;/);
     expect(lines[3]).toMatch(/^\/\/ ?const d = 4;/);
   });
+
+  it("clamps cursor cleanly when uncommenting a single line at end of document", async () => {
+    useGameStore.setState({
+      startText: "// const a = 1;",
+      currentText: "// const a = 1;",
+      isCompleted: false,
+    });
+    const user = userEvent.setup();
+    renderWithRouter(<VimEditor />);
+
+    const editor = await screen.findByRole("textbox");
+    await user.click(editor);
+    await user.keyboard("$gcc");
+
+    expect(useGameStore.getState().currentText).toBe("const a = 1;");
+  });
 });

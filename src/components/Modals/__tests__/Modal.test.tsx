@@ -6,7 +6,7 @@ import { Modal } from "../Modal";
 import { MotionLogInfoModal } from "../MotionLogInfoModal";
 
 describe("Modal", () => {
-  it("renders children with dialog semantics and aria attributes when open", () => {
+  it("renders native dialog with top-layer semantics and aria attributes when open", () => {
     render(
       <Modal
         ariaDescribedBy="modal-desc"
@@ -19,7 +19,10 @@ describe("Modal", () => {
     );
 
     const dialog = screen.getByRole("dialog");
-    expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(dialog.tagName).toBe("DIALOG");
+    expect(dialog).toHaveAttribute("open");
+    expect(dialog).not.toHaveAttribute("aria-modal");
+    expect(dialog).toHaveAttribute("closedby", "any");
     expect(dialog).toHaveAttribute("aria-labelledby", "modal-title");
     expect(dialog).toHaveAttribute("aria-describedby", "modal-desc");
     expect(screen.getByText("Description")).toBeInTheDocument();
@@ -34,30 +37,61 @@ describe("Modal", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("calls onClose on Escape key, close button click, and backdrop click", async () => {
+  it("calls onClose on close button click, light-dismiss fallback, and native close event", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
-    const { container } = render(
+    render(
       <Modal onClose={onClose}>
         <p>Content</p>
       </Modal>,
     );
 
-    await user.keyboard("{Escape}");
+    const dialog = screen.getByRole("dialog") as HTMLDialogElement;
+    vi.spyOn(dialog, "getBoundingClientRect").mockReturnValue({
+      x: 100,
+      y: 100,
+      left: 100,
+      top: 100,
+      right: 300,
+      bottom: 300,
+      width: 200,
+      height: 200,
+      toJSON: () => {},
+    });
+
+    // Clicking inside dialog bounds does not trigger light dismiss
+    fireEvent(
+      dialog,
+      new MouseEvent("pointerdown", { clientX: 150, clientY: 150 }),
+    );
+    fireEvent(
+      dialog,
+      new MouseEvent("pointerup", { clientX: 150, clientY: 150 }),
+    );
+    expect(onClose).not.toHaveBeenCalled();
+
+    // Clicking close button closes dialog and calls onClose
+    await user.click(screen.getByRole("button", { name: "Close" }));
     expect(onClose).toHaveBeenCalledTimes(1);
 
-    await user.click(screen.getByRole("button", { name: "Close" }));
+    // Re-open to test pointer light-dismiss fallback outside dialog bounds
+    dialog.showModal();
+    fireEvent(
+      dialog,
+      new MouseEvent("pointerdown", { clientX: 10, clientY: 10 }),
+    );
+    fireEvent(
+      dialog,
+      new MouseEvent("pointerup", { clientX: 10, clientY: 10 }),
+    );
     expect(onClose).toHaveBeenCalledTimes(2);
 
-    const backdrop = container.querySelector('[aria-hidden="true"]');
-    expect(backdrop).not.toBeNull();
-    if (backdrop) {
-      fireEvent.click(backdrop);
-    }
+    dialog.showModal();
+    dialog.dispatchEvent(new Event("close"));
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 
-  it("hides close button when showCloseButton is false or onClose is omitted", () => {
+  it("sets closedby='none', prevents cancel, and hides close button when non-dismissible or showCloseButton is false", () => {
     const { rerender } = render(
       <Modal onClose={vi.fn()} showCloseButton={false}>
         <p>No Close</p>
@@ -72,21 +106,29 @@ describe("Modal", () => {
         <p>No Handler</p>
       </Modal>,
     );
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveAttribute("closedby", "none");
     expect(
       screen.queryByRole("button", { name: "Close" }),
     ).not.toBeInTheDocument();
+
+    const cancelEvent = new Event("cancel", { cancelable: true });
+    dialog.dispatchEvent(cancelEvent);
+    expect(cancelEvent.defaultPrevented).toBe(true);
   });
 });
 
 describe("AboutModal", () => {
-  it("renders about content and triggers onClose", async () => {
+  it("renders about content with labelled dialog and triggers onClose", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     render(<AboutModal isOpen onClose={onClose} />);
 
-    expect(
-      screen.getByRole("heading", { name: /About VimGym/i }),
-    ).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog");
+    const heading = screen.getByRole("heading", { name: /About VimGym/i });
+    expect(dialog.getAttribute("aria-labelledby")).toBe(
+      heading.getAttribute("id"),
+    );
     expect(screen.getByRole("link", { name: "David" })).toHaveAttribute(
       "href",
       "https://davidollerhead.com",
@@ -98,14 +140,16 @@ describe("AboutModal", () => {
 });
 
 describe("MotionLogInfoModal", () => {
-  it("renders motion log info and triggers onClose", async () => {
+  it("renders motion log info with labelled dialog and triggers onClose", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     render(<MotionLogInfoModal isOpen onClose={onClose} />);
 
-    expect(
-      screen.getByRole("heading", { name: "The Motion Log" }),
-    ).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog");
+    const heading = screen.getByRole("heading", { name: "The Motion Log" });
+    expect(dialog.getAttribute("aria-labelledby")).toBe(
+      heading.getAttribute("id"),
+    );
     expect(screen.getByRole("link", { name: "vimsplain" })).toHaveAttribute(
       "href",
       "https://www.npmjs.com/package/vimsplain",

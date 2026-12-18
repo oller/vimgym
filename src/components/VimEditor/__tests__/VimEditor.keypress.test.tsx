@@ -136,6 +136,29 @@ describe("VimEditor Keypress Logging", () => {
     ]);
   });
 
+  it("does not swallow subsequent mobile Vim.handleKey calls after insert-mode typing", async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<VimEditor />);
+
+    const textbox = await screen.findByRole("textbox");
+    await user.click(textbox);
+    await user.keyboard("iabc{Escape}");
+
+    const view = EditorView.findFromDOM(textbox);
+    const cm = view ? getCM(view) : null;
+    expect(cm).not.toBeNull();
+    if (!cm) return;
+
+    act(() => {
+      textbox.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Unidentified", bubbles: true }),
+      );
+      Vim.handleKey(cm, "w", "input");
+    });
+
+    expect(useGameStore.getState().history.at(-1)).toBe("w");
+  });
+
   it("resets current level with :e and navigates to level n with :e <n>", async () => {
     renderWithRouter(<VimEditor />);
 

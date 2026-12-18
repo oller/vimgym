@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from "motion/react";
 import { lazy, Suspense, useState } from "react";
 
 import { CrtEffect } from "./components/CrtEffect";
@@ -58,23 +57,19 @@ const Home = () => {
     <CrtEffect>
       <div className="h-dvh overflow-hidden bg-tokyo-night text-white flex flex-col p-4 md:p-6 font-sans relative">
         <Suspense fallback={null}>
-          <AnimatePresence>
-            {isAboutOpen && (
-              <AboutModal
-                isOpen={isAboutOpen}
-                key="about-modal"
-                onClose={() => setIsAboutOpen(false)}
-              />
-            )}
-            {isCompleted && dismissedCompletionKey !== completionKey && (
-              <CompletionModal
-                hasNextLevel={hasNextLevel}
-                key="completion-modal"
-                onClose={() => setDismissedCompletionKey(completionKey)}
-                onNext={handleNextLevel}
-              />
-            )}
-          </AnimatePresence>
+          {isAboutOpen && (
+            <AboutModal
+              isOpen={isAboutOpen}
+              onClose={() => setIsAboutOpen(false)}
+            />
+          )}
+          {isCompleted && dismissedCompletionKey !== completionKey && (
+            <CompletionModal
+              hasNextLevel={hasNextLevel}
+              onClose={() => setDismissedCompletionKey(completionKey)}
+              onNext={handleNextLevel}
+            />
+          )}
         </Suspense>
 
         <header className="mb-2 md:mb-4 flex justify-between items-center border-b border-gray-800 pb-2 md:pb-4">
@@ -99,25 +94,16 @@ const Home = () => {
           </div>
         </header>
 
-        <motion.main
-          animate={{ opacity: 1, filter: "blur(0px)" }}
-          className="flex-1 flex flex-col md:grid md:grid-cols-12 gap-2 md:gap-6 min-h-0"
-          initial={{ opacity: 0, filter: "blur(10px)" }}
-          layout
-          transition={{ duration: 0.2, ease: "easeOut", delay: 0.8 }}
-        >
+        <main className="flex-1 flex flex-col md:grid md:grid-cols-12 gap-2 md:gap-6 min-h-0">
           {/* Main Content */}
-          <motion.section
-            className="flex-1 md:h-full md:col-span-9 lg:col-span-10 flex flex-col gap-2 md:gap-6 min-h-0"
-            layout
-          >
+          <section className="flex-1 md:h-full md:col-span-9 lg:col-span-10 flex flex-col gap-2 md:gap-6 min-h-0">
             <GoalDisplay />
 
             <div className="flex flex-col grow min-h-0">
               <EditorErrorBoundary onReset={resetLevel}>
                 <Suspense
                   fallback={
-                    <div className="grow bg-tokyo-night-storm rounded-md animate-pulse border border-gray-800" />
+                    <div className="grow bg-tokyo-night-storm rounded-md motion-safe:animate-pulse border border-gray-800" />
                   }
                 >
                   <VimEditor key={`${levelId}-${resetCount}`} />
@@ -125,27 +111,24 @@ const Home = () => {
               </EditorErrorBoundary>
             </div>
 
-            <motion.div className="shrink-0" layout>
+            <div className="shrink-0">
               <MotionLog />
-            </motion.div>
-          </motion.section>
+            </div>
+          </section>
 
           {/* Right: Level Selector */}
-          <motion.aside
-            className="h-32 md:h-full md:col-span-3 lg:col-span-2 flex min-h-0 shrink-0"
-            layout
-          >
+          <aside className="h-32 md:h-full md:col-span-3 lg:col-span-2 flex min-h-0 shrink-0">
             <nav aria-label="Level list" className="w-full h-full">
               <Suspense
                 fallback={
-                  <div className="w-full bg-tokyo-night rounded-md animate-pulse border-l border-gray-800" />
+                  <div className="w-full bg-tokyo-night rounded-md motion-safe:animate-pulse border-l border-gray-800" />
                 }
               >
                 <LevelSelector />
               </Suspense>
             </nav>
-          </motion.aside>
-        </motion.main>
+          </aside>
+        </main>
       </div>
     </CrtEffect>
   );

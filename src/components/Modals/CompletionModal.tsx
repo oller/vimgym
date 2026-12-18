@@ -20,10 +20,10 @@ const CONFETTI_COLORS = [
 ] as const;
 
 const createConfettiParticles = () =>
-  Array.from({ length: 100 }, (_, i) => ({
+  Array.from({ length: 40 }, (_, i) => ({
     id: i,
-    left: `${50 + (Math.random() * 100 - 50)}%`,
-    top: `${50 + (Math.random() * 100 - 50)}%`,
+    x: (Math.random() - 0.5) * 320,
+    y: (Math.random() - 0.5) * 320,
     color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
   }));
 
@@ -105,7 +105,7 @@ export const CompletionModal = ({
           >
             {history.length}
             {isNewBest && (
-              <span className="text-xs bg-yellow-500/20 text-yellow-500 px-2 py-1 rounded border border-yellow-500/50 animate-pulse">
+              <span className="text-xs bg-yellow-500/20 text-yellow-500 px-2 py-1 rounded border border-yellow-500/50 motion-safe:animate-pulse">
                 NEW BEST!
               </span>
             )}
@@ -139,21 +139,25 @@ export const CompletionModal = ({
 
       {/* Simple CSS Confetti (simulated with dots) */}
       {showConfetti && (
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none overflow-hidden"
+        >
           {confettiParticles.map((particle) => (
             <motion.div
               animate={{
-                left: particle.left,
-                top: particle.top,
+                x: particle.x,
+                y: particle.y,
                 scale: [0, 1, 0],
                 opacity: [1, 1, 0],
               }}
-              className={cn("absolute size-1.5 rounded-full", particle.color)}
+              className={cn(
+                "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-1.5 rounded-full",
+                particle.color,
+              )}
               initial={{
-                left: "50%",
-                top: "50%",
-                x: "-50%",
-                y: "-50%",
+                x: 0,
+                y: 0,
                 scale: 0,
               }}
               key={particle.id}
