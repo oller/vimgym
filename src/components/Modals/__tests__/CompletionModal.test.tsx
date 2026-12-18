@@ -14,12 +14,17 @@ vi.mock("../../../hooks/api", () => ({
 
 import { usePlayerDashboard } from "../../../hooks/api";
 
-const renderModal = (props: { hasNextLevel: boolean; onNext?: () => void }) => {
+const renderModal = (props: {
+  hasNextLevel: boolean;
+  onNext?: () => void;
+  onClose?: () => void;
+}) => {
   const queryClient = createTestQueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
       <CompletionModal
         hasNextLevel={props.hasNextLevel}
+        onClose={props.onClose}
         onNext={props.onNext ?? vi.fn()}
       />
     </QueryClientProvider>,
@@ -165,5 +170,63 @@ describe("CompletionModal", () => {
     expect(dialog.getAttribute("aria-labelledby")).toBe(
       heading.getAttribute("id"),
     );
+  });
+
+  it("keeps NEW BEST! visible even if dashboard refetches with the new score", () => {
+    vi.mocked(usePlayerDashboard).mockReturnValue({
+      data: {
+        [LEVELS[0].id]: {
+          user: { best: 10, percentile: null },
+          global: {
+            best: null,
+            average: null,
+            completions: null,
+            best_score_log: null,
+          },
+        },
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof usePlayerDashboard>);
+
+    const queryClient = createTestQueryClient();
+    const { rerender } = render(
+      <QueryClientProvider client={queryClient}>
+        <CompletionModal hasNextLevel onNext={vi.fn()} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText("NEW BEST!")).toBeInTheDocument();
+
+    // Simulate query invalidation returning the newly saved score (6)
+    vi.mocked(usePlayerDashboard).mockReturnValue({
+      data: {
+        [LEVELS[0].id]: {
+          user: { best: 6, percentile: null },
+          global: {
+            best: null,
+            average: null,
+            completions: null,
+            best_score_log: null,
+          },
+        },
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof usePlayerDashboard>);
+
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <CompletionModal hasNextLevel onNext={vi.fn()} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText("NEW BEST!")).toBeInTheDocument();
+  });
+
+  it("allows closing the completion modal on the final level", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+
+    renderModal({ hasNextLevel: false, onClose });
+
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });

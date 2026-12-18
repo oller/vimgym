@@ -52,17 +52,24 @@ export const LevelSelector = () => {
   const groups = groupLevelsByCategory(LEVELS);
   const currentCategory = LEVELS.find((l) => l.id === currentLevel)?.category;
 
-  const [collapsedCategories, setCollapsedCategories] =
-    useState<Set<LevelCategory>>(loadCollapsedState);
+  const [collapsedCategories, setCollapsedCategories] = useState<
+    Set<LevelCategory>
+  >(() => {
+    const initial = loadCollapsedState();
+    if (currentCategory) {
+      initial.delete(currentCategory);
+    }
+    return initial;
+  });
+  const [prevLevel, setPrevLevel] = useState(currentLevel);
 
-  if (
-    currentLevel &&
-    currentCategory &&
-    collapsedCategories.has(currentCategory)
-  ) {
-    const next = new Set(collapsedCategories);
-    next.delete(currentCategory);
-    setCollapsedCategories(next);
+  if (currentLevel !== prevLevel) {
+    setPrevLevel(currentLevel);
+    if (currentCategory && collapsedCategories.has(currentCategory)) {
+      const next = new Set(collapsedCategories);
+      next.delete(currentCategory);
+      setCollapsedCategories(next);
+    }
   }
 
   useEffect(() => {

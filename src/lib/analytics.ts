@@ -3,16 +3,30 @@ import { queryClient } from "./react-query";
 import { getSupabaseClient } from "./supabase/client";
 
 const USER_ID_KEY = "vimgym-user-id";
+let memoryUserId: string | null = null;
 
 export function getUserId(): string {
-  let userId = localStorage.getItem(USER_ID_KEY);
-
-  if (!userId) {
-    userId = crypto.randomUUID();
-    localStorage.setItem(USER_ID_KEY, userId);
+  try {
+    const stored = localStorage.getItem(USER_ID_KEY);
+    if (stored) {
+      memoryUserId = stored;
+      return stored;
+    }
+  } catch {
+    // Fallback to in-memory ID when localStorage is unavailable
   }
 
-  return userId;
+  if (!memoryUserId) {
+    memoryUserId = crypto.randomUUID();
+  }
+
+  try {
+    localStorage.setItem(USER_ID_KEY, memoryUserId);
+  } catch {
+    // Ignore storage write errors
+  }
+
+  return memoryUserId;
 }
 
 // Submit level completion analytics (fire and forget)

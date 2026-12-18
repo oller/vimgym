@@ -9,20 +9,32 @@ export const useScrollIntoView = <T extends HTMLElement>(
   options: ScrollIntoViewOptions = { behavior: "smooth", block: "nearest" },
 ) => {
   const ref = useRef<T>(null);
+  const { behavior = "smooth", block = "nearest", inline } = options;
 
   useEffect(() => {
     void trigger;
-    if (ref.current) {
-      const rafId = requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          if (ref.current && typeof ref.current.scrollIntoView === "function") {
-            ref.current.scrollIntoView(options);
-          }
-        });
+    if (!ref.current) return;
+
+    let innerRafId: number | undefined;
+    const outerRafId = requestAnimationFrame(() => {
+      innerRafId = requestAnimationFrame(() => {
+        if (ref.current && typeof ref.current.scrollIntoView === "function") {
+          const scrollOptions: ScrollIntoViewOptions =
+            inline !== undefined
+              ? { behavior, block, inline }
+              : { behavior, block };
+          ref.current.scrollIntoView(scrollOptions);
+        }
       });
-      return () => cancelAnimationFrame(rafId);
-    }
-  }, [trigger, options]);
+    });
+
+    return () => {
+      cancelAnimationFrame(outerRafId);
+      if (innerRafId !== undefined) {
+        cancelAnimationFrame(innerRafId);
+      }
+    };
+  }, [trigger, behavior, block, inline]);
 
   return ref;
 };

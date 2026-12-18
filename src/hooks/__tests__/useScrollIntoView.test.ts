@@ -129,4 +129,51 @@ describe("useScrollIntoView", () => {
 
     expect(mockScrollIntoView).toHaveBeenCalledTimes(3);
   });
+
+  it("does not re-scroll when rerendered with a new inline options object for the same trigger", async () => {
+    const { result, rerender } = renderHook(
+      ({ trigger, options }) => useScrollIntoView(trigger, options),
+      {
+        initialProps: {
+          trigger: "level-1",
+          options: { behavior: "smooth", block: "center" } as const,
+        },
+      },
+    );
+
+    result.current.current = document.createElement("div");
+    await flushRAF();
+    const initialCalls = mockScrollIntoView.mock.calls.length;
+
+    rerender({
+      trigger: "level-1",
+      options: { behavior: "smooth", block: "center" } as const,
+    });
+    await flushRAF();
+
+    expect(mockScrollIntoView).toHaveBeenCalledTimes(initialCalls);
+  });
+
+  it("cancels inner requestAnimationFrame when unmounted between frames", () => {
+    const { result, rerender, unmount } = renderHook(
+      ({ trigger }) => useScrollIntoView(trigger),
+      { initialProps: { trigger: 0 } },
+    );
+
+    result.current.current = document.createElement("div");
+    rerender({ trigger: 1 });
+
+    // Run only frame 1, then unmount before frame 2 fires
+    const frame1 = [...rafCallbacks.values()];
+    rafCallbacks.clear();
+    for (const cb of frame1) cb();
+
+    unmount();
+
+    const frame2 = [...rafCallbacks.values()];
+    rafCallbacks.clear();
+    for (const cb of frame2) cb();
+
+    expect(mockScrollIntoView).not.toHaveBeenCalled();
+  });
 });

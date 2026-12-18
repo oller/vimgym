@@ -13,6 +13,7 @@ export const Logo = () => {
   // Typing animation on mount
   useEffect(() => {
     let currentIndex = 0;
+    let blinkTimeout: ReturnType<typeof setTimeout> | undefined;
     const interval = setInterval(() => {
       if (currentIndex <= LOGO_TEXT.length) {
         setDisplayedText(LOGO_TEXT.slice(0, currentIndex));
@@ -22,10 +23,15 @@ export const Logo = () => {
         setIsTyping(false);
         setIsBlinking(true);
         // Blink for 1.2s (enough for on-off-on) then disappear
-        setTimeout(() => setIsBlinking(false), 1200);
+        blinkTimeout = setTimeout(() => setIsBlinking(false), 1200);
       }
     }, TYPING_SPEED_MS);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (blinkTimeout !== undefined) {
+        clearTimeout(blinkTimeout);
+      }
+    };
   }, []);
 
   // Determine which character should show the cursor

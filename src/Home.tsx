@@ -38,6 +38,10 @@ const Home = () => {
   const resetLevel = useGameStore((state) => state.resetLevel);
   const isCompleted = useGameStore((state) => state.isCompleted);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [dismissedCompletionKey, setDismissedCompletionKey] = useState<
+    string | null
+  >(null);
+  const completionKey = `${levelId}-${resetCount}`;
 
   const currentLevelIndex = LEVELS.findIndex((l) => l.id === levelId);
   const hasNextLevel =
@@ -62,10 +66,11 @@ const Home = () => {
                 onClose={() => setIsAboutOpen(false)}
               />
             )}
-            {isCompleted && (
+            {isCompleted && dismissedCompletionKey !== completionKey && (
               <CompletionModal
                 hasNextLevel={hasNextLevel}
                 key="completion-modal"
+                onClose={() => setDismissedCompletionKey(completionKey)}
                 onNext={handleNextLevel}
               />
             )}

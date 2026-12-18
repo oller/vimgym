@@ -1,12 +1,15 @@
 import { LEVELS } from "../data/levels";
 import { getSupabaseClient } from "../lib/supabase/client";
-import type { PlayerDashboard } from "../schemas";
-import { playerDashboardSchema } from "../schemas";
+import type { LevelScoreDistribution, PlayerDashboard } from "../schemas";
+import {
+  levelScoreDistributionSchema,
+  playerDashboardSchema,
+} from "../schemas";
 import { logger } from "../utils/logger";
 
 export const getPlayerDashboard = async (
   userId: string,
-): Promise<Record<string, PlayerDashboard[string]>> => {
+): Promise<PlayerDashboard> => {
   const client = getSupabaseClient();
 
   if (!client) {
@@ -24,8 +27,7 @@ export const getPlayerDashboard = async (
   }
 
   try {
-    const validated = playerDashboardSchema.parse(data);
-    return validated;
+    return playerDashboardSchema.parse(data);
   } catch (err) {
     logger.error("Failed to parse player dashboard:", err);
     return {};
@@ -34,7 +36,7 @@ export const getPlayerDashboard = async (
 
 export const getLevelScoreDistribution = async (
   levelId: string,
-): Promise<{ score: number; count: number }[]> => {
+): Promise<LevelScoreDistribution> => {
   const client = getSupabaseClient();
 
   if (!client) {
@@ -50,5 +52,5 @@ export const getLevelScoreDistribution = async (
     throw error;
   }
 
-  return data ?? [];
+  return levelScoreDistributionSchema.parse(data ?? []);
 };

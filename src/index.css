@@ -1,4 +1,3 @@
-/** biome-ignore-all lint/complexity/noImportantStyles: We're wrestling with codemirror styles */
 @import "tailwindcss";
 @plugin "tailwind-scrollbar";
 
