@@ -1,5 +1,11 @@
 # vimsplain
 
+## 0.3.5
+
+### Patch Changes
+
+- [#91](https://github.com/oller/vimgym/pull/91) [`5d06bc4`](https://github.com/oller/vimgym/commit/5d06bc40cd81f51b3c6b6b40d0c01f6e2f943e40) Thanks [@oller](https://github.com/oller)! - Fix count pluralization, leading-zero counts, visual/insert/command/search mode transitions, prototype-safe lookups, and package export ordering
+
 ## 0.3.4
 
 ### Patch Changes
