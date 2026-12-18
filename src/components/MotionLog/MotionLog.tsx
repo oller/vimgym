@@ -1,4 +1,3 @@
-import { AnimatePresence } from "motion/react";
 import { useMemo, useState } from "react";
 import { explainSequence } from "vimsplain";
 import { useGameStore } from "../../store/useGameStore";
@@ -21,14 +20,12 @@ export const MotionLog = () => {
 
   return (
     <>
-      <AnimatePresence>
-        {isInfoOpen && (
-          <MotionLogInfoModal
-            isOpen={isInfoOpen}
-            onClose={() => setIsInfoOpen(false)}
-          />
-        )}
-      </AnimatePresence>
+      {isInfoOpen && (
+        <MotionLogInfoModal
+          isOpen={isInfoOpen}
+          onClose={() => setIsInfoOpen(false)}
+        />
+      )}
       <div className="flex flex-col rounded-lg border border-gray-800 p-4">
         <MotionLogHeader onOpenInfo={() => setIsInfoOpen(true)} />
         <MotionLogList count={commands.length}>

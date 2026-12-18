@@ -227,7 +227,7 @@ export const VimEditor = () => {
       <span className="sr-only" id={editorId}>
         Vim Editor
       </span>
-      <div className="relative grow flex items-center px-4 overflow-x-auto scrollbar-thin">
+      <div className="relative grow flex items-center px-4 overflow-x-auto thin-scrollbar">
         <div>
           <KeystrokeCounter />
         </div>

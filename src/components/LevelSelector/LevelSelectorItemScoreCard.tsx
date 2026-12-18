@@ -41,58 +41,49 @@ export const LevelSelectorItemScoreCard = ({
   const percentileLabel = getPercentileLabel();
 
   return (
-    <div className="w-1/2">
-      <div
-        className={cn(
-          "w-full text-left p-3 group h-full flex flex-col justify-between",
-          isCurrentLevel && "bg-tokyo-night-storm",
-        )}
+    <div
+      className={cn(
+        "w-full text-left p-3 group h-full flex flex-col justify-between",
+        isCurrentLevel && "bg-tokyo-night-storm",
+      )}
+    >
+      <button
+        className="w-full cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-tokyo-night-sapphire focus-visible:ring-inset rounded-sm"
+        onClick={onClick}
+        type="button"
       >
-        <button
-          className="w-full cursor-pointer text-left focus:outline-none"
-          onClick={onClick}
-          type="button"
-        >
-          <div className="flex justify-between items-start gap-2">
-            <div className="flex-1 space-y-1">
-              <div className="text-[10px] text-gray-500">LEVEL {index}</div>
-              <div className="text-xs group-hover:text-white transition-colors">
-                {level.name}
-              </div>
+        <div className="flex justify-between items-start gap-2">
+          <div className="flex-1 space-y-1">
+            <div className="text-[10px] text-gray-500">LEVEL {index}</div>
+            <div className="text-xs group-hover:text-white transition-colors">
+              {level.name}
             </div>
-            {bestScore != null && (
-              <div
-                className={cn(
-                  "text-2xl font-roboto-mono text-transparent bg-clip-text flex flex-col items-center",
-                  isPerfectScore && "text-tokyo-night-gold",
-                  hasScore && !isPerfectScore && "text-tokyo-night-turquoise",
-                )}
-              >
-                {bestScore}
-                {percentileLabel && (
-                  <span
-                    className={cn(
-                      "text-[10px] opacity-75 whitespace-nowrap",
-                      isPerfectScore && "text-tokyo-night-gold",
-                      hasScore &&
-                        !isPerfectScore &&
-                        "text-tokyo-night-turquoise",
-                    )}
-                  >
-                    {percentileLabel}
-                  </span>
-                )}
-              </div>
-            )}
           </div>
-        </button>
+          {hasScore && (
+            <div
+              className={cn(
+                "text-2xl font-roboto-mono flex flex-col items-center",
+                isPerfectScore
+                  ? "text-tokyo-night-gold"
+                  : "text-tokyo-night-turquoise",
+              )}
+            >
+              {bestScore}
+              {percentileLabel && (
+                <span className="text-[10px] opacity-75 whitespace-nowrap text-tokyo-night-turquoise">
+                  {percentileLabel}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      </button>
 
-        <LevelSelectorItemRecord
-          bestScoreLog={score?.global.best_score_log}
-          globalBest={score?.global.best}
-          onShowStats={onShowStats}
-        />
-      </div>
+      <LevelSelectorItemRecord
+        bestScoreLog={score?.global.best_score_log}
+        globalBest={score?.global.best}
+        onShowStats={onShowStats}
+      />
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import * as Tooltip from "@radix-ui/react-tooltip";
 import { useEffect, useState } from "react";
 import type { LevelCategory } from "../../data/levels";
 import { LEVEL_CATEGORIES, LEVELS } from "../../data/levels";
@@ -89,26 +90,28 @@ export const LevelSelector = () => {
   };
 
   return (
-    <LevelSelectorContext
-      value={{ currentLevel, dashboard, onSelect: setLevelId, scrollRef }}
-    >
-      <div className="w-full md:border-l font-roboto-mono border-gray-800 h-full flex flex-col min-h-0">
-        <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent divide-y divide-gray-800">
-          {groups.map((group) => {
-            // Derive isOpen: a category is open unless explicitly collapsed.
-            const isOpen = !collapsedCategories.has(group.category);
+    <Tooltip.Provider delayDuration={40}>
+      <LevelSelectorContext
+        value={{ currentLevel, dashboard, onSelect: setLevelId, scrollRef }}
+      >
+        <div className="w-full md:border-l font-roboto-mono border-gray-800 h-full flex flex-col min-h-0">
+          <div className="flex-1 overflow-y-auto thin-scrollbar divide-y divide-gray-800">
+            {groups.map((group) => {
+              // Derive isOpen: a category is open unless explicitly collapsed.
+              const isOpen = !collapsedCategories.has(group.category);
 
-            return (
-              <LevelSelectorCategoryGroup
-                isOpen={isOpen}
-                key={group.category}
-                levels={group.levels}
-                onToggle={() => handleToggle(group.category)}
-              />
-            );
-          })}
+              return (
+                <LevelSelectorCategoryGroup
+                  isOpen={isOpen}
+                  key={group.category}
+                  levels={group.levels}
+                  onToggle={() => handleToggle(group.category)}
+                />
+              );
+            })}
+          </div>
         </div>
-      </div>
-    </LevelSelectorContext>
+      </LevelSelectorContext>
+    </Tooltip.Provider>
   );
 };

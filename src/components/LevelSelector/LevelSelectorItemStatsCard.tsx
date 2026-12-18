@@ -31,7 +31,7 @@ export const LevelSelectorItemStatsCard = ({
   );
 
   return (
-    <div className="w-1/2 bg-tokyo-night-storm p-3 flex flex-col justify-between">
+    <div className="w-full h-full bg-tokyo-night-storm p-3 flex flex-col justify-between">
       <div className="flex justify-between items-start gap-2">
         <div className="flex-1 space-y-1">
           <div className="text-[10px] text-gray-500">LEVEL {index} STATS</div>

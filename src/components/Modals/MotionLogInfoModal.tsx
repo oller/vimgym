@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Modal } from "./Modal";
 import { ModalLink } from "./ModalLink";
 
@@ -10,9 +11,11 @@ export const MotionLogInfoModal = ({
   isOpen,
   onClose,
 }: MotionLogInfoModalProps) => {
+  const titleId = useId();
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <h2 className="text-xl font-roboto-mono text-white mb-4">
+    <Modal ariaLabelledBy={titleId} isOpen={isOpen} onClose={onClose}>
+      <h2 className="text-xl font-roboto-mono text-white mb-4" id={titleId}>
         The Motion Log
       </h2>
       <div className="space-y-4 text-gray-300">

@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@plugin "tailwind-scrollbar";
 
 @font-face {
   font-family: "Roboto Mono";
@@ -85,3 +84,122 @@
 /* -------------------------------- */
 /* End CodeMirror overrides */
 /* -------------------------------- */
+
+/* Standard CSS thin scrollbar (WebKit fallback for older engines) */
+.thin-scrollbar {
+  scrollbar-color: #374151 transparent;
+  scrollbar-width: thin;
+}
+
+@supports not (scrollbar-color: auto) {
+  .thin-scrollbar {
+    scrollbar-width: auto;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #374151;
+    border-radius: 9999px;
+  }
+}
+
+/* Native top-layer modal dialog */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(0 0 0 / 0.5);
+}
+
+dialog.app-modal {
+  opacity: 0;
+  transition-timing-function: ease-out;
+  transition-duration: 0.2s;
+  transition-property: opacity, display, overlay;
+  transition-behavior: allow-discrete;
+}
+
+dialog.app-modal[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.app-modal[open] {
+    opacity: 0;
+  }
+}
+
+dialog.app-modal::backdrop {
+  opacity: 0;
+  transition-timing-function: ease-out;
+  transition-duration: 0.2s;
+  transition-property: opacity, display, overlay;
+  transition-behavior: allow-discrete;
+}
+
+dialog.app-modal[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.app-modal[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.app-modal {
+    transform: translateY(10px) scale(0.95);
+    transition-property: opacity, transform, display, overlay;
+  }
+
+  dialog.app-modal[open] {
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog.app-modal[open] {
+      transform: translateY(10px) scale(0.95);
+    }
+  }
+}
+
+/* Native details/summary accordion */
+.category-accordion-summary {
+  list-style: none;
+}
+
+.category-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.category-accordion {
+    interpolate-size: allow-keywords;
+  }
+
+  details.category-accordion::details-content {
+    block-size: 0;
+    contain: layout;
+    overflow: clip;
+    transition-timing-function: ease-in-out;
+    transition-duration: 0.15s;
+    transition-property: block-size, content-visibility, display;
+    transition-behavior: allow-discrete;
+  }
+
+  details.category-accordion[open]::details-content {
+    block-size: auto;
+  }
+}

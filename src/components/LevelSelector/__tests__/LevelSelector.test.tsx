@@ -18,13 +18,16 @@ describe("LevelSelector", () => {
     const user = userEvent.setup();
     renderWithProviders(<LevelSelector />);
 
-    const textObjectsBtn = screen.getByRole("button", {
-      name: /text objects/i,
-    });
-    expect(textObjectsBtn).toHaveAttribute("aria-expanded", "true");
+    const textObjectsSummary = screen
+      .getByText(/text objects/i)
+      .closest("summary");
+    const textObjectsDetails = textObjectsSummary?.closest("details");
+    expect(textObjectsSummary).not.toBeNull();
+    expect(textObjectsDetails).toHaveAttribute("open");
 
-    await user.click(textObjectsBtn);
-    expect(textObjectsBtn).toHaveAttribute("aria-expanded", "false");
+    if (!textObjectsSummary) return;
+    await user.click(textObjectsSummary);
+    expect(textObjectsDetails).not.toHaveAttribute("open");
     expect(
       JSON.parse(localStorage.getItem("vimgym:category-collapsed") ?? "[]"),
     ).toEqual(["Text Objects"]);
@@ -34,8 +37,8 @@ describe("LevelSelector", () => {
     localStorage.setItem("vimgym:category-collapsed", "{broken-json");
     const { unmount } = renderWithProviders(<LevelSelector />);
     expect(
-      screen.getByRole("button", { name: /text objects/i }),
-    ).toHaveAttribute("aria-expanded", "true");
+      screen.getByText(/text objects/i).closest("details"),
+    ).toHaveAttribute("open");
     unmount();
 
     // Collapse "Text Objects" in storage, then navigate into a "Text Objects" level
@@ -45,16 +48,16 @@ describe("LevelSelector", () => {
     );
     renderWithProviders(<LevelSelector />);
 
-    const textObjectsBtn = screen.getByRole("button", {
-      name: /text objects/i,
-    });
-    expect(textObjectsBtn).toHaveAttribute("aria-expanded", "false");
+    const textObjectsDetails = screen
+      .getByText(/text objects/i)
+      .closest("details");
+    expect(textObjectsDetails).not.toHaveAttribute("open");
 
     act(() => {
       useGameStore.getState().setLevel("quote-wrapping");
     });
 
-    expect(textObjectsBtn).toHaveAttribute("aria-expanded", "true");
+    expect(textObjectsDetails).toHaveAttribute("open");
   });
 
   it("switches the active level when a level item is clicked", async () => {
@@ -121,12 +124,15 @@ describe("LevelSelector", () => {
     const user = userEvent.setup();
     renderWithProviders(<LevelSelector />);
 
-    const activeCategoryBtn = screen.getByRole("button", {
-      name: /deletion & insertion/i,
-    });
-    expect(activeCategoryBtn).toHaveAttribute("aria-expanded", "true");
+    const activeSummary = screen
+      .getByText(/deletion & insertion/i)
+      .closest("summary");
+    const activeDetails = activeSummary?.closest("details");
+    expect(activeSummary).not.toBeNull();
+    expect(activeDetails).toHaveAttribute("open");
 
-    await user.click(activeCategoryBtn);
-    expect(activeCategoryBtn).toHaveAttribute("aria-expanded", "false");
+    if (!activeSummary) return;
+    await user.click(activeSummary);
+    expect(activeDetails).not.toHaveAttribute("open");
   });
 });

@@ -1,4 +1,5 @@
 import type { PropsWithChildren } from "react";
+import { useId } from "react";
 import { Modal } from "./Modal";
 import { ModalLink } from "./ModalLink";
 
@@ -24,9 +25,11 @@ const TechLink = ({
 );
 
 export const AboutModal = ({ isOpen, onClose }: AboutModalProps) => {
+  const titleId = useId();
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <h2 className="text-xl font-roboto-mono text-white mb-4">
+    <Modal ariaLabelledBy={titleId} isOpen={isOpen} onClose={onClose}>
+      <h2 className="text-xl font-roboto-mono text-white mb-4" id={titleId}>
         About VimGym <span>🦾</span>
       </h2>
 

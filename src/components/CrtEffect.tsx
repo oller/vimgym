@@ -106,6 +106,7 @@ export const CrtEffect = ({ children }: CrtEffectProps) => {
         animate={animateState}
         aria-hidden={isPoweredOff}
         className="w-full h-full bg-tokyo-night"
+        inert={isPoweredOff || undefined}
         initial={false}
         onAnimationComplete={handleAnimationComplete}
         transition={{
@@ -159,7 +160,7 @@ export const CrtEffect = ({ children }: CrtEffectProps) => {
               initial={{ scale: 0, opacity: 0 }}
               transition={{ delay: 1, type: "spring", bounce: 0.5 }}
             >
-              <div className="text-gray-500 font-roboto-mono mb-4 text-sm animate-pulse">
+              <div className="text-gray-500 font-roboto-mono mb-4 text-sm motion-safe:animate-pulse">
                 SIGNAL LOST
               </div>
               <button

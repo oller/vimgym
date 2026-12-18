@@ -46,21 +46,33 @@ export const LevelSelectorItem = ({
           className="flex w-[200%]"
           transition={{ type: "spring", stiffness: 300, damping: 35 }}
         >
-          <LevelSelectorItemScoreCard
-            index={index}
-            isCurrentLevel={isCurrentLevel}
-            level={level}
-            onClick={() => onSelect(level.id)}
-            onShowStats={() => setIsStatsOpen(true)}
-            score={levelData}
-          />
-          <LevelSelectorItemStatsCard
-            index={index}
-            isStatsOpen={isStatsOpen}
-            level={level}
-            onCloseStats={() => setIsStatsOpen(false)}
-            score={levelData}
-          />
+          <div
+            aria-hidden={isStatsOpen}
+            className="w-1/2"
+            inert={isStatsOpen || undefined}
+          >
+            <LevelSelectorItemScoreCard
+              index={index}
+              isCurrentLevel={isCurrentLevel}
+              level={level}
+              onClick={() => onSelect(level.id)}
+              onShowStats={() => setIsStatsOpen(true)}
+              score={levelData}
+            />
+          </div>
+          <div
+            aria-hidden={!isStatsOpen}
+            className="w-1/2"
+            inert={!isStatsOpen || undefined}
+          >
+            <LevelSelectorItemStatsCard
+              index={index}
+              isStatsOpen={isStatsOpen}
+              level={level}
+              onCloseStats={() => setIsStatsOpen(false)}
+              score={levelData}
+            />
+          </div>
         </motion.div>
       </div>
     </div>
