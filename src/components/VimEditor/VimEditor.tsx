@@ -9,6 +9,7 @@ import NumberFlow from "@number-flow/react";
 import { getCM, Vim, vim } from "@replit/codemirror-vim";
 import { tokyoNightStorm } from "@uiw/codemirror-theme-tokyo-night-storm";
 import { useEffect, useId, useRef, useState } from "react";
+import type { Level } from "../../data/levels";
 import { getLevel } from "../../data/levels";
 import { useLevelId } from "../../hooks/useLevelId";
 import { useGameStore } from "../../store/useGameStore";
@@ -61,7 +62,7 @@ Vim.handleKey = (
 
 const readOnlyCompartment = new Compartment();
 
-function getLanguageExtension(lang: string) {
+function getLanguageExtension(lang: Level["language"]) {
   switch (lang) {
     case "html":
       return html();
@@ -69,7 +70,7 @@ function getLanguageExtension(lang: string) {
       return json();
     case "javascript":
       return javascript({ jsx: true, typescript: true });
-    default:
+    case "markdown":
       return markdown();
   }
 }
@@ -100,7 +101,7 @@ export const VimEditor = () => {
   const { setupVim } = useVimSetup(setLevelId);
 
   const levelObj = getLevel(currentLevel);
-  const lang = levelObj?.language || "markdown";
+  const lang: Level["language"] = levelObj?.language ?? "markdown";
 
   useEffect(() => {
     const container = containerRef.current;
