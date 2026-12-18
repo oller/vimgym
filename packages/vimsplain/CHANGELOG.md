@@ -1,5 +1,11 @@
 # vimsplain
 
+## 0.3.6
+
+### Patch Changes
+
+- [#95](https://github.com/oller/vimgym/pull/95) [`f3b2f4e`](https://github.com/oller/vimgym/commit/f3b2f4e80f2c7eb46ea678cebd4ac447a932dfe5) Thanks [@oller](https://github.com/oller)! - Narrow exported operator maps with as const satisfies and tighten handler types
+
 ## 0.3.5
 
 ### Patch Changes
