@@ -19,7 +19,7 @@ const normalCommandsMatch = src.match(
 );
 
 if (!normalCommandsMatch) {
-  console.error("Could not find NORMAL_COMMANDS in vimsplain.ts");
+  console.error("Could not find NORMAL_COMMANDS in src/handlers/normal.ts");
   process.exit(1);
 }
 
@@ -48,10 +48,18 @@ for (const match of entriesRaw) {
     .replace(/\\\$/g, "$")
     .replace(/\\\^/g, "^")
     .replace(/\\\\/, "\\")
+    .replace(/\\\+/g, "+")
+    .replace(/\\\*/g, "*")
     .replace(/\(\?:.*?\)/g, "") // remove non-capture groups
+    .replace(/\(\[1-9\]\*?\)/g, "N")
+    .replace(/\(\[1-9\]\+\)/g, "N")
+    .replace(/\(\[1-9\]\[0-9\]\*\)\??/g, "N")
+    .replace(/\(\[1-9\]d\*\)\??/g, "N")
+    .replace(/\(\[1-9\]\\d\*\)\??/g, "N")
     .replace(/\(\\d\*\)/g, "N") // (\d*) -> N
     .replace(/\(\\d\+\)/g, "N") // (\d+) -> N
-    .replace(/\(\\.?\)/g, "X") // (.) -> X for char captures
+    .replace(/\(\.\)/g, "X") // (.) -> X for char captures
+    .replace(/\(\[a-z\]\)/g, "a") // ([a-z]) -> a
     .replace(/\[a-z\]/g, "a") // [a-z] -> a
     .trim();
 

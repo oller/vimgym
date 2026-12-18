@@ -20,7 +20,7 @@ const EX_COMMANDS: Record<string, string> = {
 
 export function explainExCommand(cmd: string): string {
   const trimmed = cmd.trim();
-  if (trimmed in EX_COMMANDS) {
+  if (Object.hasOwn(EX_COMMANDS, trimmed)) {
     return EX_COMMANDS[trimmed] as string;
   }
   if (/^s\//.test(trimmed)) {
@@ -30,16 +30,18 @@ export function explainExCommand(cmd: string): string {
 }
 
 export function handleCommandMode(context: ParsingContext): void {
-  // Check for [Esc] to cancel ex command
-  if (context.remaining.startsWith(SPECIAL_KEYS.ESCAPE)) {
-    context.commands.push({
-      matched: SPECIAL_KEYS.ESCAPE,
-      explanation: "cancel command",
-    });
-    context.activeMode = "Normal";
-    context.exBuffer = "";
-    context.remaining = context.remaining.slice(SPECIAL_KEYS.ESCAPE.length);
-    return;
+  // Check for [Esc] or [C-c] to cancel ex command
+  for (const exitKey of [SPECIAL_KEYS.ESCAPE, SPECIAL_KEYS.CTRL_C]) {
+    if (context.remaining.startsWith(exitKey)) {
+      context.commands.push({
+        matched: exitKey,
+        explanation: "cancel command",
+      });
+      context.activeMode = "Normal";
+      context.exBuffer = "";
+      context.remaining = context.remaining.slice(exitKey.length);
+      return;
+    }
   }
 
   // Check for [Enter] to complete ex command
@@ -49,6 +51,7 @@ export function handleCommandMode(context: ParsingContext): void {
       matched: `:${context.exBuffer}`,
       explanation,
     });
+    context.exBuffer = "";
     context.activeMode = "Normal";
     context.remaining = context.remaining.slice(SPECIAL_KEYS.ENTER.length);
     return;
