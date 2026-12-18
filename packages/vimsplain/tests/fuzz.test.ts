@@ -23,6 +23,8 @@ const generatedCommands = NORMAL_COMMANDS.map((cmd) => {
   s = s.replace(/\\\{/g, "{"); // unescape {
   s = s.replace(/\\\}/g, "}"); // unescape }
   s = s.replace(/\\\+/g, "+"); // unescape +
+  s = s.replace(/\(\[1-9\]\\d\*\)\?/g, "99"); // replace optional counts with 99
+  s = s.replace(/\(\[1-9\]\\d\*\)/g, "10"); // replace mandatory counts with 10
   s = s.replace(/\(\\d\+\)/g, "10"); // replace mandatory numbers with 10
   s = s.replace(/\(\\d\*\)/g, "99"); // replace optional numbers with 99
   s = s.replace(/\(\.\)/g, "x"); // replace any char with 'x'

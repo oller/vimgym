@@ -22,13 +22,17 @@ export const INSERT_MODE_TRIGGERS = new Set([
 // Stryker disable BooleanLiteral, Regex, ObjectLiteral
 export const NORMAL_COMMANDS: CommandDefinition[] = [
   // --- Space motion (same as l - move char right) ---
-  { pattern: /^(\d+) /, description: "move $1 chars right", isMotion: true },
+  {
+    pattern: /^([1-9]\d*) /,
+    description: "move $1 chars right",
+    isMotion: true,
+  },
   { pattern: /^ /, description: "move char right", isMotion: true },
 
   // --- Registers ---
   { pattern: /^"_dd/, description: "delete line (discard)", isMotion: false },
   {
-    pattern: /^"_d(\d*)w/,
+    pattern: /^"_d([1-9]\d*)?w/,
     description: "delete $1 word(s) (discard)",
     isMotion: false,
   },
@@ -80,26 +84,55 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
   { pattern: /^dgg/, description: "delete to start of file", isMotion: false },
   { pattern: /^dG/, description: "delete to end of file", isMotion: false },
   {
-    pattern: /^d(\d*)w/,
+    pattern: /^([1-9]\d*)dw/,
+    description: "delete $1 words forward",
+    isMotion: false,
+  },
+  {
+    pattern: /^d([1-9]\d*)?w/,
     description: "delete $1 word(s) forward",
     isMotion: false,
   },
   {
-    pattern: /^d(\d*)b/,
+    pattern: /^([1-9]\d*)db/,
+    description: "delete $1 words backward",
+    isMotion: false,
+  },
+  {
+    pattern: /^d([1-9]\d*)?b/,
     description: "delete $1 word(s) backward",
     isMotion: false,
   },
   {
-    pattern: /^d(\d*)e/,
+    pattern: /^([1-9]\d*)de/,
+    description: "delete to end of $1 words",
+    isMotion: false,
+  },
+  {
+    pattern: /^d([1-9]\d*)?e/,
     description: "delete to end of $1 word(s)",
     isMotion: false,
   },
   {
-    pattern: /^d(\d*)j/,
+    pattern: /^([1-9]\d*)dj/,
+    description: "delete $1 lines down",
+    isMotion: false,
+  },
+  {
+    pattern: /^d([1-9]\d*)?j/,
     description: "delete $1 line(s) down",
     isMotion: false,
   },
-  { pattern: /^d(\d*)k/, description: "delete $1 line(s) up", isMotion: false },
+  {
+    pattern: /^([1-9]\d*)dk/,
+    description: "delete $1 lines up",
+    isMotion: false,
+  },
+  {
+    pattern: /^d([1-9]\d*)?k/,
+    description: "delete $1 line(s) up",
+    isMotion: false,
+  },
   // Delete with find/till
   { pattern: /^df(.)/, description: "delete through '$1'", isMotion: false },
   {
@@ -111,7 +144,7 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
   { pattern: /^dT(.)/, description: "delete back till '$1'", isMotion: false },
   { pattern: /^dd/, description: "delete line", isMotion: false },
   {
-    pattern: /^(\d+)dd/,
+    pattern: /^([1-9]\d*)dd/,
     description: "delete $1 lines",
     isMotion: false,
   },
@@ -126,32 +159,32 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
     isMotion: false,
   },
   {
-    pattern: /^(\d+)cw/,
+    pattern: /^([1-9]\d*)cw/,
     description: "change $1 words forward",
     isMotion: false,
   },
   {
-    pattern: /^c(\d*)w/,
+    pattern: /^c([1-9]\d*)?w/,
     description: "change $1 word(s) forward",
     isMotion: false,
   },
   {
-    pattern: /^(\d+)cb/,
+    pattern: /^([1-9]\d*)cb/,
     description: "change $1 words backward",
     isMotion: false,
   },
   {
-    pattern: /^c(\d*)b/,
+    pattern: /^c([1-9]\d*)?b/,
     description: "change $1 word(s) backward",
     isMotion: false,
   },
   {
-    pattern: /^(\d+)ce/,
+    pattern: /^([1-9]\d*)ce/,
     description: "change to end of $1 words",
     isMotion: false,
   },
   {
-    pattern: /^c(\d*)e/,
+    pattern: /^c([1-9]\d*)?e/,
     description: "change to end of $1 word(s)",
     isMotion: false,
   },
@@ -165,25 +198,25 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
   { pattern: /^ct(.)/, description: "change till '$1'", isMotion: false },
   { pattern: /^cT(.)/, description: "change back till '$1'", isMotion: false },
   {
-    pattern: /^(\d+)cc/,
+    pattern: /^([1-9]\d*)cc/,
     description: "change $1 lines",
     isMotion: false,
   },
   { pattern: /^cc/, description: "change entire line", isMotion: false },
   {
-    pattern: /^(\d+)C/,
+    pattern: /^([1-9]\d*)C/,
     description: "change $1 lines to end of line",
     isMotion: false,
   },
   { pattern: /^C/, description: "change to end of line", isMotion: false },
   {
-    pattern: /^(\d+)S/,
+    pattern: /^([1-9]\d*)S/,
     description: "substitute $1 lines",
     isMotion: false,
   },
   { pattern: /^S/, description: "substitute entire line", isMotion: false },
   {
-    pattern: /^(\d+)s/,
+    pattern: /^([1-9]\d*)s/,
     description: "substitute $1 characters and enter insert mode",
     isMotion: false,
   },
@@ -198,7 +231,12 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
   { pattern: /^y0/, description: "yank to start of line", isMotion: false },
   { pattern: /^y\^/, description: "yank to first non-blank", isMotion: false },
   {
-    pattern: /^y(\d*)w/,
+    pattern: /^([1-9]\d*)yw/,
+    description: "yank $1 words forward",
+    isMotion: false,
+  },
+  {
+    pattern: /^y([1-9]\d*)?w/,
     description: "yank $1 word(s) forward",
     isMotion: false,
   },
@@ -210,20 +248,20 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
   { pattern: /^yy/, description: "yank line", isMotion: false },
   { pattern: /^Y/, description: "yank line", isMotion: false },
   {
-    pattern: /^(\d+)yy/,
+    pattern: /^([1-9]\d*)yy/,
     description: "yank $1 lines",
     isMotion: false,
   },
 
   // --- Text objects (inner and around) ---
   {
-    pattern: /^(\d+)ciw/,
+    pattern: /^([1-9]\d*)ciw/,
     description: "change $1 inner words",
     isMotion: false,
   },
   { pattern: /^ciw/, description: "change inner word", isMotion: false },
   {
-    pattern: /^(\d+)caw/,
+    pattern: /^([1-9]\d*)caw/,
     description: "change $1 words (with space)",
     isMotion: false,
   },
@@ -256,13 +294,13 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
   { pattern: /^cap/, description: "change around paragraph", isMotion: false },
 
   {
-    pattern: /^(\d+)diw/,
+    pattern: /^([1-9]\d*)diw/,
     description: "delete $1 inner words",
     isMotion: false,
   },
   { pattern: /^diw/, description: "delete inner word", isMotion: false },
   {
-    pattern: /^(\d+)daw/,
+    pattern: /^([1-9]\d*)daw/,
     description: "delete $1 words (with space)",
     isMotion: false,
   },
@@ -295,13 +333,13 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
   { pattern: /^dap/, description: "delete around paragraph", isMotion: false },
 
   {
-    pattern: /^(\d+)yiw/,
+    pattern: /^([1-9]\d*)yiw/,
     description: "yank $1 inner words",
     isMotion: false,
   },
   { pattern: /^yiw/, description: "yank inner word", isMotion: false },
   {
-    pattern: /^(\d+)yaw/,
+    pattern: /^([1-9]\d*)yaw/,
     description: "yank $1 words (with space)",
     isMotion: false,
   },
@@ -314,6 +352,16 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
   { pattern: /^yi\)/, description: "yank inside ()", isMotion: false },
   { pattern: /^ya\(/, description: "yank around ()", isMotion: false },
   { pattern: /^ya\)/, description: "yank around ()", isMotion: false },
+  { pattern: /^yi\[/, description: "yank inside []", isMotion: false },
+  { pattern: /^yi\]/, description: "yank inside []", isMotion: false },
+  { pattern: /^ya\[/, description: "yank around []", isMotion: false },
+  { pattern: /^ya\]/, description: "yank around []", isMotion: false },
+  { pattern: /^yi\{/, description: "yank inside {}", isMotion: false },
+  { pattern: /^yi\}/, description: "yank inside {}", isMotion: false },
+  { pattern: /^ya\{/, description: "yank around {}", isMotion: false },
+  { pattern: /^ya\}/, description: "yank around {}", isMotion: false },
+  { pattern: /^yit/, description: "yank inside tag", isMotion: false },
+  { pattern: /^yat/, description: "yank around tag", isMotion: false },
   { pattern: /^yis/, description: "yank inside sentence", isMotion: false },
   { pattern: /^yas/, description: "yank around sentence", isMotion: false },
   { pattern: /^yip/, description: "yank inside paragraph", isMotion: false },
@@ -321,13 +369,13 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
 
   // Visual mode text objects
   {
-    pattern: /^(\d+)viw/,
+    pattern: /^([1-9]\d*)viw/,
     description: "select $1 inner words",
     isMotion: false,
   },
   { pattern: /^viw/, description: "select inner word", isMotion: false },
   {
-    pattern: /^(\d+)vaw/,
+    pattern: /^([1-9]\d*)vaw/,
     description: "select $1 words (with space)",
     isMotion: false,
   },
@@ -395,22 +443,38 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
   { pattern: /^,/, description: "repeat last f/t/F/T reverse", isMotion: true },
 
   // --- Simple motions ---
-  { pattern: /^(\d+)w/, description: "move $1 words forward", isMotion: true },
+  {
+    pattern: /^([1-9]\d*)w/,
+    description: "move $1 words forward",
+    isMotion: true,
+  },
   { pattern: /^w/, description: "move word forward", isMotion: true },
-  { pattern: /^(\d+)W/, description: "move $1 WORDS forward", isMotion: true },
+  {
+    pattern: /^([1-9]\d*)W/,
+    description: "move $1 WORDS forward",
+    isMotion: true,
+  },
   { pattern: /^W/, description: "move WORD forward", isMotion: true },
-  { pattern: /^(\d+)b/, description: "move $1 words backward", isMotion: true },
+  {
+    pattern: /^([1-9]\d*)b/,
+    description: "move $1 words backward",
+    isMotion: true,
+  },
   { pattern: /^b/, description: "move word backward", isMotion: true },
-  { pattern: /^(\d+)B/, description: "move $1 WORDS backward", isMotion: true },
+  {
+    pattern: /^([1-9]\d*)B/,
+    description: "move $1 WORDS backward",
+    isMotion: true,
+  },
   { pattern: /^B/, description: "move WORD backward", isMotion: true },
   {
-    pattern: /^(\d+)e/,
+    pattern: /^([1-9]\d*)e/,
     description: "move to end of $1 words",
     isMotion: true,
   },
   { pattern: /^e/, description: "move to end of word", isMotion: true },
   {
-    pattern: /^(\d+)E/,
+    pattern: /^([1-9]\d*)E/,
     description: "move to end of $1 WORDS",
     isMotion: true,
   },
@@ -434,23 +498,31 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
 
   // Vertical motions
   {
-    pattern: /^(\d+)j/,
+    pattern: /^([1-9]\d*)j/,
     description: "move $1 lines down",
     isMotion: true,
   },
   { pattern: /^j/, description: "move line down", isMotion: true },
-  { pattern: /^(\d+)k/, description: "move $1 lines up", isMotion: true },
+  { pattern: /^([1-9]\d*)k/, description: "move $1 lines up", isMotion: true },
   { pattern: /^k/, description: "move line up", isMotion: true },
-  { pattern: /^(\d+)h/, description: "move $1 chars left", isMotion: true },
+  {
+    pattern: /^([1-9]\d*)h/,
+    description: "move $1 chars left",
+    isMotion: true,
+  },
   { pattern: /^h/, description: "move char left", isMotion: true },
-  { pattern: /^(\d+)l/, description: "move $1 chars right", isMotion: true },
+  {
+    pattern: /^([1-9]\d*)l/,
+    description: "move $1 chars right",
+    isMotion: true,
+  },
   { pattern: /^l/, description: "move char right", isMotion: true },
 
   // File motions
   { pattern: /^gg/, description: "go to start of file", isMotion: true },
-  { pattern: /^(\d+)gg/, description: "go to line $1", isMotion: true },
+  { pattern: /^([1-9]\d*)gg/, description: "go to line $1", isMotion: true },
   { pattern: /^G/, description: "go to end of file", isMotion: true },
-  { pattern: /^(\d+)G/, description: "go to line $1", isMotion: true },
+  { pattern: /^([1-9]\d*)G/, description: "go to line $1", isMotion: true },
 
   // Paragraph/sentence motions
   { pattern: /^\{/, description: "move paragraph backward", isMotion: true },
@@ -460,7 +532,7 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
 
   // Scrolling / paging motions
   {
-    pattern: /^(\d+)\[C-d\]/,
+    pattern: /^([1-9]\d*)\[C-d\]/,
     description: "scroll down $1 lines",
     isMotion: true,
   },
@@ -470,7 +542,7 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
     isMotion: true,
   },
   {
-    pattern: /^(\d+)\[C-u\]/,
+    pattern: /^([1-9]\d*)\[C-u\]/,
     description: "scroll up $1 lines",
     isMotion: true,
   },
@@ -480,7 +552,7 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
     isMotion: true,
   },
   {
-    pattern: /^(\d+)\[C-f\]/,
+    pattern: /^([1-9]\d*)\[C-f\]/,
     description: "scroll forward $1 pages",
     isMotion: true,
   },
@@ -490,7 +562,7 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
     isMotion: true,
   },
   {
-    pattern: /^(\d+)\[C-b\]/,
+    pattern: /^([1-9]\d*)\[C-b\]/,
     description: "scroll backward $1 pages",
     isMotion: true,
   },
@@ -524,7 +596,7 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
   { pattern: /^O/, description: "open line above", isMotion: false },
 
   // --- Simple edits ---
-  { pattern: /^(\d+)x/, description: "delete $1 chars", isMotion: false },
+  { pattern: /^([1-9]\d*)x/, description: "delete $1 chars", isMotion: false },
   { pattern: /^x/, description: "delete char under cursor", isMotion: false },
   { pattern: /^X/, description: "delete char before cursor", isMotion: false },
   { pattern: /^r(.)/, description: "replace with '$1'", isMotion: false },
@@ -613,12 +685,12 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
 
   // --- Case change ---
   {
-    pattern: /^gu(\d*)w/,
+    pattern: /^gu([1-9]\d*)?w/,
     description: "lowercase $1 word(s)",
     isMotion: false,
   },
   {
-    pattern: /^gU(\d*)w/,
+    pattern: /^gU([1-9]\d*)?w/,
     description: "uppercase $1 word(s)",
     isMotion: false,
   },
@@ -629,17 +701,17 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
   // --- Comment ---
   { pattern: /^gcc/, description: "toggle comment line", isMotion: false },
   {
-    pattern: /^gc(\d*)w/,
+    pattern: /^gc([1-9]\d*)?w/,
     description: "toggle comment $1 word(s) forward",
     isMotion: false,
   },
   {
-    pattern: /^gc(\d*)j/,
+    pattern: /^gc([1-9]\d*)?j/,
     description: "toggle comment $1 line(s) down",
     isMotion: false,
   },
   {
-    pattern: /^gc(\d*)k/,
+    pattern: /^gc([1-9]\d*)?k/,
     description: "toggle comment $1 line(s) up",
     isMotion: false,
   },
@@ -674,16 +746,24 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
     isMotion: false,
   },
   {
-    pattern: /^=(\d*)j/,
-    description: "auto-indent $1 lines down",
+    pattern: /^=([1-9]\d*)?j/,
+    description: "auto-indent $1 line(s) down",
     isMotion: false,
   },
 
   // --- Indent ---
   { pattern: /^>>/, description: "indent line", isMotion: false },
   { pattern: /^<</, description: "dedent line", isMotion: false },
-  { pattern: /^>(\d*)j/, description: "indent $1 lines down", isMotion: false },
-  { pattern: /^<(\d*)j/, description: "dedent $1 lines down", isMotion: false },
+  {
+    pattern: /^>([1-9]\d*)?j/,
+    description: "indent $1 line(s) down",
+    isMotion: false,
+  },
+  {
+    pattern: /^<([1-9]\d*)?j/,
+    description: "dedent $1 line(s) down",
+    isMotion: false,
+  },
 
   // --- Window commands ---
   {
@@ -751,6 +831,7 @@ export const NORMAL_COMMANDS: CommandDefinition[] = [
 function parseCommand(input: string): {
   command: ExplainedCommand;
   remaining: string;
+  isKnown: boolean;
 } {
   for (const cmd of NORMAL_COMMANDS) {
     const match = input.match(cmd.pattern);
@@ -763,10 +844,10 @@ function parseCommand(input: string): {
         description = description.replace(`$${index + 1}`, value);
       }
 
-      // Clean up "1 word(s)" -> "word" etc.
+      // Clean up "1 word(s)" -> "word" and pluralize ">1 word(s)" -> "words"
       description = description
         .replace(/\b1 (word|line|char|WORD)s?\(s\)/g, "$1")
-        .replace(/\(s\)/g, "");
+        .replace(/\(s\)/g, "s");
 
       return {
         command: {
@@ -774,6 +855,7 @@ function parseCommand(input: string): {
           explanation: description,
         },
         remaining: input.slice(match[0].length),
+        isKnown: true,
       };
     }
   }
@@ -785,6 +867,7 @@ function parseCommand(input: string): {
       explanation: `unknown command '${input[0]}'`,
     },
     remaining: input.slice(1),
+    isKnown: false,
   };
 }
 
@@ -814,11 +897,10 @@ export function handleNormalMode(context: ParsingContext): void {
   context.commands.push(result.command);
   const matched = result.command.matched;
 
-  // Check if this command enters insert mode
+  // Check if this known command enters insert mode
   if (
-    INSERT_MODE_TRIGGERS.has(matched) ||
-    /^\d*c/i.test(matched) ||
-    /^\d*s/i.test(matched)
+    result.isKnown &&
+    (INSERT_MODE_TRIGGERS.has(matched) || /^(?:[1-9]\d*)?[cs]/i.test(matched))
   ) {
     context.activeMode = "Insert";
     context.remaining = result.remaining;
@@ -827,7 +909,12 @@ export function handleNormalMode(context: ParsingContext): void {
   }
 
   // Check if this command enters visual mode
-  if (matched === "v" || matched === "V" || matched === "[C-v]") {
+  if (
+    matched === "v" ||
+    matched === "V" ||
+    matched === "[C-v]" ||
+    (result.isKnown && /^(?:[1-9]\d*)?v[ia]/.test(matched))
+  ) {
     let mode: "Visual" | "VisualLine" | "VisualBlock" = "Visual";
     if (matched === "V") mode = "VisualLine";
     if (matched === "[C-v]") mode = "VisualBlock";

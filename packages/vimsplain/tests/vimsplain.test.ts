@@ -389,7 +389,7 @@ describe("vimsplain", () => {
       it("explains gc2w (toggle comment 2 words)", () => {
         const result = explainSequence("gc2w");
         expect(result.commands[0].explanation).toBe(
-          "toggle comment 2 word forward",
+          "toggle comment 2 words forward",
         );
       });
 
@@ -2102,6 +2102,168 @@ describe("vimsplain", () => {
         };
         handleVisualMode(visualSlashCtx);
         expect(visualSlashCtx.activeMode).toBe("Visual");
+      });
+
+      it("handles pluralization, leading-zero counts, count-before-operator, and new yank text objects", () => {
+        expect(explainSequence("d2w").commands[0]).toEqual({
+          matched: "d2w",
+          explanation: "delete 2 words forward",
+        });
+        expect(explainSequence("=j").commands[0]).toEqual({
+          matched: "=j",
+          explanation: "auto-indent line down",
+        });
+        expect(explainSequence("=2j").commands[0]).toEqual({
+          matched: "=2j",
+          explanation: "auto-indent 2 lines down",
+        });
+        expect(explainSequence(">j").commands[0]).toEqual({
+          matched: ">j",
+          explanation: "indent line down",
+        });
+        expect(explainSequence("<2j").commands[0]).toEqual({
+          matched: "<2j",
+          explanation: "dedent 2 lines down",
+        });
+
+        // 0 must be treated as line-start motion, not count 0
+        expect(explainSequence("0w").commands).toEqual([
+          { matched: "0", explanation: "move to start of line" },
+          { matched: "w", explanation: "move word forward" },
+        ]);
+
+        // Count before delete/yank motion
+        expect(explainSequence("2dw").commands[0]).toEqual({
+          matched: "2dw",
+          explanation: "delete 2 words forward",
+        });
+        expect(explainSequence("2db").commands[0]).toEqual({
+          matched: "2db",
+          explanation: "delete 2 words backward",
+        });
+        expect(explainSequence("2de").commands[0]).toEqual({
+          matched: "2de",
+          explanation: "delete to end of 2 words",
+        });
+        expect(explainSequence("2dj").commands[0]).toEqual({
+          matched: "2dj",
+          explanation: "delete 2 lines down",
+        });
+        expect(explainSequence("2dk").commands[0]).toEqual({
+          matched: "2dk",
+          explanation: "delete 2 lines up",
+        });
+        expect(explainSequence("2yw").commands[0]).toEqual({
+          matched: "2yw",
+          explanation: "yank 2 words forward",
+        });
+
+        // New yank text objects
+        expect(explainSequence("yi[").commands[0]).toEqual({
+          matched: "yi[",
+          explanation: "yank inside []",
+        });
+        expect(explainSequence("ya[").commands[0]).toEqual({
+          matched: "ya[",
+          explanation: "yank around []",
+        });
+        expect(explainSequence("yi{").commands[0]).toEqual({
+          matched: "yi{",
+          explanation: "yank inside {}",
+        });
+        expect(explainSequence("ya{").commands[0]).toEqual({
+          matched: "ya{",
+          explanation: "yank around {}",
+        });
+        expect(explainSequence("yit").commands[0]).toEqual({
+          matched: "yit",
+          explanation: "yank inside tag",
+        });
+        expect(explainSequence("yat").commands[0]).toEqual({
+          matched: "yat",
+          explanation: "yank around tag",
+        });
+      });
+
+      it("handles vi* visual mode entry, unknown c, visual toggles, and Ctrl-C across modes", () => {
+        // viw enters visual mode so trailing d operates on selection
+        expect(explainSequence("viwd").commands).toEqual([
+          { matched: "viw", explanation: "select inner word" },
+          { matched: "d", explanation: "delete selection" },
+        ]);
+
+        // Unknown bare 'c' (followed by unmapped 'z') stays in Normal mode instead of entering Insert mode
+        expect(explainSequence("czdd").commands).toEqual([
+          { matched: "c", explanation: "unknown command 'c'" },
+          { matched: "z", explanation: "unknown command 'z'" },
+          { matched: "dd", explanation: "delete line" },
+        ]);
+
+        // Visual same-key toggle exits visual mode and [C-c] returns to Normal mode
+        expect(explainSequence("vjvdd").commands).toEqual([
+          { matched: "v", explanation: "enter visual mode" },
+          { matched: "j", explanation: "move line down" },
+          { matched: "v", explanation: "exit visual mode" },
+          { matched: "dd", explanation: "delete line" },
+        ]);
+        expect(explainSequence("VVdd").commands).toEqual([
+          { matched: "V", explanation: "enter visual line mode" },
+          { matched: "V", explanation: "exit visual line mode" },
+          { matched: "dd", explanation: "delete line" },
+        ]);
+        expect(
+          explainSequence(`${SPECIAL_KEYS.CTRL_V}${SPECIAL_KEYS.CTRL_V}dd`)
+            .commands,
+        ).toEqual([
+          { matched: "[C-v]", explanation: "enter visual block mode" },
+          { matched: "[C-v]", explanation: "exit visual block mode" },
+          { matched: "dd", explanation: "delete line" },
+        ]);
+        expect(explainSequence(`vj${SPECIAL_KEYS.CTRL_C}w`).commands).toEqual([
+          { matched: "v", explanation: "enter visual mode" },
+          { matched: "j", explanation: "move line down" },
+          { matched: "[C-c]", explanation: "return to normal mode" },
+          { matched: "w", explanation: "move word forward" },
+        ]);
+
+        // Visual 'o' swaps selection endpoints without leaving visual mode
+        expect(explainSequence("vjod").commands).toEqual([
+          { matched: "v", explanation: "enter visual mode" },
+          { matched: "j", explanation: "move line down" },
+          { matched: "o", explanation: "swap selection endpoints" },
+          { matched: "d", explanation: "delete selection" },
+        ]);
+
+        // Ctrl-C in Insert, Command, and Search modes returns to Normal cleanly
+        expect(explainSequence(`iabc${SPECIAL_KEYS.CTRL_C}w`).commands).toEqual(
+          [
+            { matched: "i", explanation: "insert before cursor" },
+            { matched: "abc", explanation: 'type "abc"' },
+            { matched: "[C-c]", explanation: "exit insert mode" },
+            { matched: "w", explanation: "move word forward" },
+          ],
+        );
+        expect(explainSequence(`:wq${SPECIAL_KEYS.CTRL_C}w`).commands).toEqual([
+          { matched: "[C-c]", explanation: "cancel command" },
+          { matched: "w", explanation: "move word forward" },
+        ]);
+        expect(explainSequence(`/foo${SPECIAL_KEYS.CTRL_C}w`).commands).toEqual(
+          [
+            { matched: "[C-c]", explanation: "cancel search" },
+            { matched: "w", explanation: "move word forward" },
+          ],
+        );
+
+        // Prototype keys do not resolve on EX_COMMANDS or VISUAL_OPERATORS
+        expect(explainExCommand("toString")).toBe("run ex command 'toString'");
+        expect(explainSequence("vtoString").commands[1]).toEqual({
+          matched: "to",
+          explanation: "till 'o' forward",
+        });
+        expect(explainSequence("v constructor").commands[1]).toEqual({
+          matched: " ",
+          explanation: "move char right",
+        });
       });
     });
   });

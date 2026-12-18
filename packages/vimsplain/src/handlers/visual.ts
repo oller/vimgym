@@ -33,21 +33,46 @@ export const VISUAL_G_OPERATORS: Record<string, string> = {
 };
 
 export function handleVisualMode(context: ParsingContext): void {
-  // Esc exits visual mode
-  if (context.remaining.startsWith(SPECIAL_KEYS.ESCAPE)) {
+  // Esc or Ctrl-C exits visual mode
+  for (const exitKey of [SPECIAL_KEYS.ESCAPE, SPECIAL_KEYS.CTRL_C]) {
+    if (context.remaining.startsWith(exitKey)) {
+      context.commands.push({
+        matched: exitKey,
+        explanation: "return to normal mode",
+      });
+      context.activeMode = "Normal";
+      context.remaining = context.remaining.slice(exitKey.length);
+      return;
+    }
+  }
+
+  // Pressing the same visual key toggles out of visual mode back to Normal
+  const toggleKey =
+    context.activeMode === "Visual"
+      ? "v"
+      : context.activeMode === "VisualLine"
+        ? "V"
+        : SPECIAL_KEYS.CTRL_V;
+  if (context.remaining.startsWith(toggleKey)) {
+    const modeLabel =
+      context.activeMode === "Visual"
+        ? "visual mode"
+        : context.activeMode === "VisualLine"
+          ? "visual line mode"
+          : "visual block mode";
     context.commands.push({
-      matched: SPECIAL_KEYS.ESCAPE,
-      explanation: "return to normal mode",
+      matched: toggleKey,
+      explanation: `exit ${modeLabel}`,
     });
     context.activeMode = "Normal";
-    context.remaining = context.remaining.slice(SPECIAL_KEYS.ESCAPE.length);
+    context.remaining = context.remaining.slice(toggleKey.length);
     return;
   }
 
   // g-prefixed visual operators (gc, gu, gU, g~, gq)
   if (context.remaining[0] === "g") {
-    const nextChar = context.remaining[1] as string;
-    if (nextChar in VISUAL_G_OPERATORS) {
+    const nextChar = context.remaining[1] ?? "";
+    if (Object.hasOwn(VISUAL_G_OPERATORS, nextChar)) {
       const op = `g${nextChar}`;
       context.commands.push({
         matched: op,
@@ -78,13 +103,27 @@ export function handleVisualMode(context: ParsingContext): void {
     return;
   }
 
-  // Single-char visual operators
-  if (context.remaining[0] in VISUAL_OPERATORS) {
-    const op = context.remaining[0] as string;
-    const isChangeOp = op === "c" || op === "C" || op === "s" || op === "S";
+  // Swap selection endpoints without leaving visual mode (not an insert trigger)
+  if (context.remaining[0] === "o") {
     context.commands.push({
-      matched: op,
-      explanation: VISUAL_OPERATORS[op] as string,
+      matched: "o",
+      explanation: "swap selection endpoints",
+    });
+    context.remaining = context.remaining.slice(1);
+    return;
+  }
+
+  // Single-char visual operators
+  const firstChar = context.remaining[0] ?? "";
+  if (Object.hasOwn(VISUAL_OPERATORS, firstChar)) {
+    const isChangeOp =
+      firstChar === "c" ||
+      firstChar === "C" ||
+      firstChar === "s" ||
+      firstChar === "S";
+    context.commands.push({
+      matched: firstChar,
+      explanation: VISUAL_OPERATORS[firstChar] as string,
     });
 
     if (isChangeOp) {

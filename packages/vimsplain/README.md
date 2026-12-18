@@ -199,27 +199,32 @@ VISUAL_G_OPERATORS.c  // "toggle comment selection"
 | ` ` | move char right |
 | `"_dd` | delete line (discard) |
 | `"_dNw` | delete $1 word(s) (discard) |
-| `"\+yy` | yank line to system clipboard |
-| `"\+p` | paste from system clipboard after cursor |
-| `"\+P` | paste from system clipboard before cursor |
-| `"(a)yy` | yank line into register '$1' |
-| `"(a)dd` | delete line into register '$1' |
-| `"(a)p` | paste from register '$1' after cursor |
-| `"(a)P` | paste from register '$1' before cursor |
+| `"+yy` | yank line to system clipboard |
+| `"+p` | paste from system clipboard after cursor |
+| `"+P` | paste from system clipboard before cursor |
+| `"ayy` | yank line into register '$1' |
+| `"add` | delete line into register '$1' |
+| `"ap` | paste from register '$1' after cursor |
+| `"aP` | paste from register '$1' before cursor |
 | `d$` | delete to end of line |
 | `d0` | delete to start of line |
 | `d^` | delete to first non-blank |
 | `dgg` | delete to start of file |
 | `dG` | delete to end of file |
+| `Ndw` | delete $1 words forward |
 | `dNw` | delete $1 word(s) forward |
+| `Ndb` | delete $1 words backward |
 | `dNb` | delete $1 word(s) backward |
+| `Nde` | delete to end of $1 words |
 | `dNe` | delete to end of $1 word(s) |
+| `Ndj` | delete $1 lines down |
 | `dNj` | delete $1 line(s) down |
+| `Ndk` | delete $1 lines up |
 | `dNk` | delete $1 line(s) up |
-| `df(.)` | delete through '$1' |
-| `dF(.)` | delete back through '$1' |
-| `dt(.)` | delete till '$1' |
-| `dT(.)` | delete back till '$1' |
+| `dfX` | delete through '$1' |
+| `dFX` | delete back through '$1' |
+| `dtX` | delete till '$1' |
+| `dTX` | delete back till '$1' |
 | `dd` | delete line |
 | `Ndd` | delete $1 lines |
 | `D` | delete to end of line |
@@ -232,10 +237,10 @@ VISUAL_G_OPERATORS.c  // "toggle comment selection"
 | `cNb` | change $1 word(s) backward |
 | `Nce` | change to end of $1 words |
 | `cNe` | change to end of $1 word(s) |
-| `cf(.)` | change through '$1' |
-| `cF(.)` | change back through '$1' |
-| `ct(.)` | change till '$1' |
-| `cT(.)` | change back till '$1' |
+| `cfX` | change through '$1' |
+| `cFX` | change back through '$1' |
+| `ctX` | change till '$1' |
+| `cTX` | change back till '$1' |
 | `Ncc` | change $1 lines |
 | `cc` | change entire line |
 | `NC` | change $1 lines to end of line |
@@ -247,11 +252,12 @@ VISUAL_G_OPERATORS.c  // "toggle comment selection"
 | `y$` | yank to end of line |
 | `y0` | yank to start of line |
 | `y^` | yank to first non-blank |
+| `Nyw` | yank $1 words forward |
 | `yNw` | yank $1 word(s) forward |
-| `yf(.)` | yank through '$1' |
-| `yF(.)` | yank back through '$1' |
-| `yt(.)` | yank till '$1' |
-| `yT(.)` | yank back till '$1' |
+| `yfX` | yank through '$1' |
+| `yFX` | yank back through '$1' |
+| `ytX` | yank till '$1' |
+| `yTX` | yank back till '$1' |
 | `yy` | yank line |
 | `Y` | yank line |
 | `Nyy` | yank $1 lines |
@@ -319,6 +325,16 @@ VISUAL_G_OPERATORS.c  // "toggle comment selection"
 | `yi)` | yank inside () |
 | `ya(` | yank around () |
 | `ya)` | yank around () |
+| `yi[` | yank inside [] |
+| `yi]` | yank inside [] |
+| `ya[` | yank around [] |
+| `ya]` | yank around [] |
+| `yi{` | yank inside {} |
+| `yi}` | yank inside {} |
+| `ya{` | yank around {} |
+| `ya}` | yank around {} |
+| `yit` | yank inside tag |
+| `yat` | yank around tag |
 | `yis` | yank inside sentence |
 | `yas` | yank around sentence |
 | `yip` | yank inside paragraph |
@@ -373,10 +389,10 @@ VISUAL_G_OPERATORS.c  // "toggle comment selection"
 | `ya`` | yank around `` |
 | `vi`` | select inside `` |
 | `va`` | select around `` |
-| `f(.)` | find '$1' forward |
-| `F(.)` | find '$1' backward |
-| `t(.)` | till '$1' forward |
-| `T(.)` | till '$1' backward |
+| `fX` | find '$1' forward |
+| `FX` | find '$1' backward |
+| `tX` | till '$1' forward |
+| `TX` | till '$1' backward |
 | `;` | repeat last f/t/F/T |
 | `,` | repeat last f/t/F/T reverse |
 | `Nw` | move $1 words forward |
@@ -433,7 +449,7 @@ VISUAL_G_OPERATORS.c  // "toggle comment selection"
 | `Nx` | delete $1 chars |
 | `x` | delete char under cursor |
 | `X` | delete char before cursor |
-| `r(.)` | replace with '$1' |
+| `rX` | replace with '$1' |
 | `R` | enter replace mode |
 | `~` | toggle case |
 | `J` | join lines |
@@ -447,16 +463,16 @@ VISUAL_G_OPERATORS.c  // "toggle comment selection"
 | `v` | enter visual mode |
 | `V` | enter visual line mode |
 | `[C-v]` | enter visual block mode |
-| `m(.)` | set mark '$1' |
-| `'(.)` | go to mark '$1' (line) |
-| ``(.)` | go to mark '$1' (exact) |
-| `q(a)` | start recording macro '$1' |
+| `mX` | set mark '$1' |
+| `'X` | go to mark '$1' (line) |
+| ``X` | go to mark '$1' (exact) |
+| `qa` | start recording macro '$1' |
 | `q` | stop recording macro |
 | `@@` | replay last macro |
-| `@(a)` | play macro '$1' |
+| `@a` | play macro '$1' |
 | `n` | next search match |
 | `N` | previous search match |
-| `\*` | search word under cursor forward |
+| `*` | search word under cursor forward |
 | `#` | search word under cursor backward |
 | `%` | go to matching bracket |
 | `zO` | open all folds recursively |
@@ -490,11 +506,11 @@ VISUAL_G_OPERATORS.c  // "toggle comment selection"
 | `=ap` | auto-indent paragraph |
 | `=G` | auto-indent to end of file |
 | `=%` | auto-indent to matching bracket |
-| `=Nj` | auto-indent $1 lines down |
+| `=Nj` | auto-indent $1 line(s) down |
 | `>>` | indent line |
 | `<<` | dedent line |
-| `>Nj` | indent $1 lines down |
-| `<Nj` | dedent $1 lines down |
+| `>Nj` | indent $1 line(s) down |
+| `<Nj` | dedent $1 line(s) down |
 | `[C-w]s` | split window horizontally |
 | `[C-w]v` | split window vertically |
 | `[C-w]h` | move to window left |

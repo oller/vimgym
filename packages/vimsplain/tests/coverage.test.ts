@@ -132,7 +132,7 @@ describe("delete operators", () => {
   it("d2b - delete 2 words backward", () => {
     expect(cmd("d2b")).toMatchObject({
       matched: "d2b",
-      explanation: "delete 2 word backward",
+      explanation: "delete 2 words backward",
     });
   });
 
@@ -1231,13 +1231,13 @@ describe("case change", () => {
   it("gu2w - lowercase 2 words (count goes between gu and w)", () => {
     expect(cmd("gu2w")).toMatchObject({
       matched: "gu2w",
-      explanation: "lowercase 2 word",
+      explanation: "lowercase 2 words",
     });
   });
   it("gU2w - uppercase 2 words (count goes between gU and w)", () => {
     expect(cmd("gU2w")).toMatchObject({
       matched: "gU2w",
-      explanation: "uppercase 2 word",
+      explanation: "uppercase 2 words",
     });
   });
 });

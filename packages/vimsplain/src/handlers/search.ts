@@ -2,16 +2,18 @@ import type { ParsingContext } from "../vimsplain.types.js";
 import { SPECIAL_KEYS } from "../vimsplain.types.js";
 
 export function handleSearchMode(context: ParsingContext): void {
-  // Check for [Esc] to cancel search
-  if (context.remaining.startsWith(SPECIAL_KEYS.ESCAPE)) {
-    context.commands.push({
-      matched: SPECIAL_KEYS.ESCAPE,
-      explanation: "cancel search",
-    });
-    context.activeMode = "Normal";
-    context.searchBuffer = "";
-    context.remaining = context.remaining.slice(SPECIAL_KEYS.ESCAPE.length);
-    return;
+  // Check for [Esc] or [C-c] to cancel search
+  for (const exitKey of [SPECIAL_KEYS.ESCAPE, SPECIAL_KEYS.CTRL_C]) {
+    if (context.remaining.startsWith(exitKey)) {
+      context.commands.push({
+        matched: exitKey,
+        explanation: "cancel search",
+      });
+      context.activeMode = "Normal";
+      context.searchBuffer = "";
+      context.remaining = context.remaining.slice(exitKey.length);
+      return;
+    }
   }
 
   // Check for [Enter] to complete search
@@ -21,6 +23,7 @@ export function handleSearchMode(context: ParsingContext): void {
       matched: `${context.searchDirection}${context.searchBuffer}`,
       explanation: `search ${direction} for "${context.searchBuffer}"`,
     });
+    context.searchBuffer = "";
     context.activeMode = "Normal";
     context.remaining = context.remaining.slice(SPECIAL_KEYS.ENTER.length);
     return;

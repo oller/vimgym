@@ -2,21 +2,24 @@ import type { ParsingContext } from "../vimsplain.types.js";
 import { SPECIAL_KEYS } from "../vimsplain.types.js";
 
 export function handleInsertMode(context: ParsingContext): void {
-  // Check for [Esc] to exit insert mode
-  if (context.remaining.startsWith(SPECIAL_KEYS.ESCAPE)) {
-    if (context.insertBuffer.length > 0) {
+  // Check for [Esc] or [C-c] to exit insert mode
+  for (const exitKey of [SPECIAL_KEYS.ESCAPE, SPECIAL_KEYS.CTRL_C]) {
+    if (context.remaining.startsWith(exitKey)) {
+      if (context.insertBuffer.length > 0) {
+        context.commands.push({
+          matched: context.insertBuffer,
+          explanation: `type "${context.insertBuffer}"`,
+        });
+        context.insertBuffer = "";
+      }
       context.commands.push({
-        matched: context.insertBuffer,
-        explanation: `type "${context.insertBuffer}"`,
+        matched: exitKey,
+        explanation: "exit insert mode",
       });
+      context.activeMode = "Normal";
+      context.remaining = context.remaining.slice(exitKey.length);
+      return;
     }
-    context.commands.push({
-      matched: SPECIAL_KEYS.ESCAPE,
-      explanation: "exit insert mode",
-    });
-    context.activeMode = "Normal";
-    context.remaining = context.remaining.slice(SPECIAL_KEYS.ESCAPE.length);
-    return;
   }
 
   // Check for [Backspace] in insert mode (display separately)

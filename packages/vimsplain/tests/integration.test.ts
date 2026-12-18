@@ -164,8 +164,10 @@ describe("Integration: Vimsplain vs CodeMirror", () => {
     const sequence = "3dw";
 
     const result = explainSequence(sequence);
-    expect(result.commands[0].explanation).toContain("unknown command '3'");
-    expect(result.commands[1].explanation).toContain("delete");
+    expect(result.commands[0]).toEqual({
+      matched: "3dw",
+      explanation: "delete 3 words forward",
+    });
 
     typeSequence(view, sequence);
 
