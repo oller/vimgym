@@ -1,9 +1,10 @@
 import type { ParsingContext } from "../vimsplain.types.js";
 import { SPECIAL_KEYS } from "../vimsplain.types.js";
+import { ARROW_KEYS, EXIT_KEYS } from "./utils.js";
 
 export function handleSearchMode(context: ParsingContext): void {
   // Check for [Esc] or [C-c] to cancel search
-  for (const exitKey of [SPECIAL_KEYS.ESCAPE, SPECIAL_KEYS.CTRL_C]) {
+  for (const exitKey of EXIT_KEYS) {
     if (context.remaining.startsWith(exitKey)) {
       context.commands.push({
         matched: exitKey,
@@ -38,12 +39,7 @@ export function handleSearchMode(context: ParsingContext): void {
 
   // In search mode, accumulate pattern characters
   // Ignore arrow keys in search mode (or handle as search termination if desired)
-  const arrowKey = [
-    SPECIAL_KEYS.ARROW_UP,
-    SPECIAL_KEYS.ARROW_DOWN,
-    SPECIAL_KEYS.ARROW_LEFT,
-    SPECIAL_KEYS.ARROW_RIGHT,
-  ].find((key) => context.remaining.startsWith(key));
+  const arrowKey = ARROW_KEYS.find((key) => context.remaining.startsWith(key));
 
   if (arrowKey) {
     context.remaining = context.remaining.slice(arrowKey.length);

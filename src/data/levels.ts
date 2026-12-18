@@ -1,12 +1,4 @@
-export type LevelCategory =
-  | "Deletion & Insertion"
-  | "Text Objects"
-  | "Visual Mode"
-  | "Search & Replace"
-  | "Navigation & Editing"
-  | "Macros & Registers";
-
-export const LEVEL_CATEGORIES: readonly LevelCategory[] = [
+export const LEVEL_CATEGORIES = [
   "Deletion & Insertion",
   "Text Objects",
   "Visual Mode",
@@ -14,6 +6,8 @@ export const LEVEL_CATEGORIES: readonly LevelCategory[] = [
   "Navigation & Editing",
   "Macros & Registers",
 ] as const;
+
+export type LevelCategory = (typeof LEVEL_CATEGORIES)[number];
 
 export type Level = {
   id: string;

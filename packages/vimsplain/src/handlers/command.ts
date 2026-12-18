@@ -1,8 +1,9 @@
 import type { ParsingContext } from "../vimsplain.types.js";
 import { SPECIAL_KEYS } from "../vimsplain.types.js";
+import { EXIT_KEYS, hasOwnKey } from "./utils.js";
 
 /** Known ex commands and their explanations */
-const EX_COMMANDS: Record<string, string> = {
+const EX_COMMANDS = {
   w: "write file",
   q: "quit",
   wq: "write and quit",
@@ -16,12 +17,12 @@ const EX_COMMANDS: Record<string, string> = {
   "set nonu": "hide line numbers",
   "set rnu": "show relative line numbers",
   "set nornu": "hide relative line numbers",
-};
+} as const satisfies Record<string, string>;
 
 export function explainExCommand(cmd: string): string {
   const trimmed = cmd.trim();
-  if (Object.hasOwn(EX_COMMANDS, trimmed)) {
-    return EX_COMMANDS[trimmed] as string;
+  if (hasOwnKey(EX_COMMANDS, trimmed)) {
+    return EX_COMMANDS[trimmed];
   }
   if (/^s\//.test(trimmed)) {
     return "substitute";
@@ -31,7 +32,7 @@ export function explainExCommand(cmd: string): string {
 
 export function handleCommandMode(context: ParsingContext): void {
   // Check for [Esc] or [C-c] to cancel ex command
-  for (const exitKey of [SPECIAL_KEYS.ESCAPE, SPECIAL_KEYS.CTRL_C]) {
+  for (const exitKey of EXIT_KEYS) {
     if (context.remaining.startsWith(exitKey)) {
       context.commands.push({
         matched: exitKey,

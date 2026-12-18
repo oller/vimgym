@@ -1,9 +1,10 @@
 import type { ParsingContext } from "../vimsplain.types.js";
 import { SPECIAL_KEYS } from "../vimsplain.types.js";
 import { handleNormalMode } from "./normal.js";
+import { EXIT_KEYS, hasOwnKey } from "./utils.js";
 
 /** Visual mode operators that act on the selection */
-export const VISUAL_OPERATORS: Record<string, string> = {
+export const VISUAL_OPERATORS = {
   d: "delete selection",
   D: "delete selection",
   c: "change selection",
@@ -21,20 +22,26 @@ export const VISUAL_OPERATORS: Record<string, string> = {
   J: "join selection",
   p: "paste over selection",
   P: "paste over selection",
-};
+} as const satisfies Record<string, string>;
 
 /** Visual mode g-prefixed operators */
-export const VISUAL_G_OPERATORS: Record<string, string> = {
+export const VISUAL_G_OPERATORS = {
   c: "toggle comment selection",
   u: "lowercase selection",
   U: "uppercase selection",
   "~": "toggle case of selection",
   q: "format selection",
-};
+} as const satisfies Record<string, string>;
+
+const VISUAL_TOGGLE = {
+  Visual: { key: "v", label: "visual mode" },
+  VisualLine: { key: "V", label: "visual line mode" },
+  VisualBlock: { key: SPECIAL_KEYS.CTRL_V, label: "visual block mode" },
+} as const;
 
 export function handleVisualMode(context: ParsingContext): void {
   // Esc or Ctrl-C exits visual mode
-  for (const exitKey of [SPECIAL_KEYS.ESCAPE, SPECIAL_KEYS.CTRL_C]) {
+  for (const exitKey of EXIT_KEYS) {
     if (context.remaining.startsWith(exitKey)) {
       context.commands.push({
         matched: exitKey,
@@ -47,36 +54,30 @@ export function handleVisualMode(context: ParsingContext): void {
   }
 
   // Pressing the same visual key toggles out of visual mode back to Normal
-  const toggleKey =
+  const toggle =
     context.activeMode === "Visual"
-      ? "v"
+      ? VISUAL_TOGGLE.Visual
       : context.activeMode === "VisualLine"
-        ? "V"
-        : SPECIAL_KEYS.CTRL_V;
-  if (context.remaining.startsWith(toggleKey)) {
-    const modeLabel =
-      context.activeMode === "Visual"
-        ? "visual mode"
-        : context.activeMode === "VisualLine"
-          ? "visual line mode"
-          : "visual block mode";
+        ? VISUAL_TOGGLE.VisualLine
+        : VISUAL_TOGGLE.VisualBlock;
+  if (context.remaining.startsWith(toggle.key)) {
     context.commands.push({
-      matched: toggleKey,
-      explanation: `exit ${modeLabel}`,
+      matched: toggle.key,
+      explanation: `exit ${toggle.label}`,
     });
     context.activeMode = "Normal";
-    context.remaining = context.remaining.slice(toggleKey.length);
+    context.remaining = context.remaining.slice(toggle.key.length);
     return;
   }
 
   // g-prefixed visual operators (gc, gu, gU, g~, gq)
   if (context.remaining[0] === "g") {
     const nextChar = context.remaining[1] ?? "";
-    if (Object.hasOwn(VISUAL_G_OPERATORS, nextChar)) {
+    if (hasOwnKey(VISUAL_G_OPERATORS, nextChar)) {
       const op = `g${nextChar}`;
       context.commands.push({
         matched: op,
-        explanation: VISUAL_G_OPERATORS[nextChar] as string,
+        explanation: VISUAL_G_OPERATORS[nextChar],
       });
       context.activeMode = "Normal";
       context.remaining = context.remaining.slice(op.length);
@@ -89,7 +90,7 @@ export function handleVisualMode(context: ParsingContext): void {
     context.activeMode === "VisualBlock" &&
     (context.remaining[0] === "I" || context.remaining[0] === "A")
   ) {
-    const op = context.remaining[0] as string;
+    const op = context.remaining[0];
     context.commands.push({
       matched: op,
       explanation:
@@ -115,7 +116,7 @@ export function handleVisualMode(context: ParsingContext): void {
 
   // Single-char visual operators
   const firstChar = context.remaining[0] ?? "";
-  if (Object.hasOwn(VISUAL_OPERATORS, firstChar)) {
+  if (hasOwnKey(VISUAL_OPERATORS, firstChar)) {
     const isChangeOp =
       firstChar === "c" ||
       firstChar === "C" ||
@@ -123,7 +124,7 @@ export function handleVisualMode(context: ParsingContext): void {
       firstChar === "S";
     context.commands.push({
       matched: firstChar,
-      explanation: VISUAL_OPERATORS[firstChar] as string,
+      explanation: VISUAL_OPERATORS[firstChar],
     });
 
     if (isChangeOp) {

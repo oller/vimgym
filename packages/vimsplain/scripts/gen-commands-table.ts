@@ -89,7 +89,7 @@ const visualEntries: Array<{ keystroke: string; description: string }> = [];
 
 // Parse VISUAL_OPERATORS block
 const visualOpMatch = visualSrc.match(
-  /export const VISUAL_OPERATORS: Record<string, string> = \{([^}]+)\};/,
+  /export const VISUAL_OPERATORS(?::[^=]+)?\s*=\s*\{([^}]+)\}/,
 );
 if (visualOpMatch) {
   const block = visualOpMatch[1];
@@ -103,7 +103,7 @@ if (visualOpMatch) {
 
 // Parse VISUAL_G_OPERATORS block
 const visualGOpMatch = visualSrc.match(
-  /export const VISUAL_G_OPERATORS: Record<string, string> = \{([^}]+)\};/,
+  /export const VISUAL_G_OPERATORS(?::[^=]+)?\s*=\s*\{([^}]+)\}/,
 );
 if (visualGOpMatch) {
   const block = visualGOpMatch[1];
