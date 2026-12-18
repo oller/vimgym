@@ -5,7 +5,7 @@ import type {
 } from "../vimsplain.types.js";
 
 /** Commands that enter insert mode */
-export const INSERT_MODE_TRIGGERS = new Set([
+export const INSERT_MODE_TRIGGERS: ReadonlySet<string> = new Set([
   "i", // insert before cursor
   "I", // insert at beginning of line
   "a", // append after cursor
@@ -20,7 +20,7 @@ export const INSERT_MODE_TRIGGERS = new Set([
  * Order matters - more specific patterns should come first.
  */
 // Stryker disable BooleanLiteral, Regex, ObjectLiteral
-export const NORMAL_COMMANDS: CommandDefinition[] = [
+export const NORMAL_COMMANDS: readonly CommandDefinition[] = [
   // --- Space motion (same as l - move char right) ---
   {
     pattern: /^([1-9]\d*) /,

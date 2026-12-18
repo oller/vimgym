@@ -1,12 +1,12 @@
-type LogLevel = "debug" | "info" | "warn" | "error" | "silent";
-
-const LEVELS: Record<LogLevel, number> = {
+const LEVELS = {
   debug: 0,
   info: 1,
   warn: 2,
   error: 3,
   silent: 4,
-};
+} as const;
+
+type LogLevel = keyof typeof LEVELS;
 
 let currentLevel: LogLevel = "info";
 
