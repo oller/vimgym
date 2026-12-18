@@ -1,7 +1,14 @@
 import { MODIFIER_KEY_MAP, SPECIAL_KEYS } from "vimsplain";
 
+type SpecialKey = (typeof SPECIAL_KEYS)[keyof typeof SPECIAL_KEYS];
+
+const hasOwnKey = <T extends Record<string, unknown>>(
+  obj: T,
+  key: string,
+): key is Extract<keyof T, string> => Object.hasOwn(obj, key);
+
 /** Display mapping for special key sequences */
-const SPECIAL_KEY_DISPLAY_MAP: Record<string, string> = {
+const SPECIAL_KEY_DISPLAY_MAP = {
   " ": "␣",
   "[Up]": "↑",
   "[Down]": "↓",
@@ -23,7 +30,7 @@ const SPECIAL_KEY_DISPLAY_MAP: Record<string, string> = {
   "[C-c]": "Ctrl+C",
   "[C-e]": "Ctrl+E",
   "[C-y]": "Ctrl+Y",
-};
+} as const satisfies Record<SpecialKey | " ", string>;
 
 const DISPLAY_PATTERN = new RegExp(
   Object.keys(SPECIAL_KEY_DISPLAY_MAP)
@@ -34,9 +41,10 @@ const DISPLAY_PATTERN = new RegExp(
 
 /** Format a key sequence for display - replace spaces and specials with visible symbols */
 export const formatKeyForDisplay = (key: string): string => {
-  return key.replace(
-    DISPLAY_PATTERN,
-    (match) => SPECIAL_KEY_DISPLAY_MAP[match] ?? match,
+  return key.replace(DISPLAY_PATTERN, (match) =>
+    hasOwnKey(SPECIAL_KEY_DISPLAY_MAP, match)
+      ? SPECIAL_KEY_DISPLAY_MAP[match]
+      : match,
   );
 };
 
@@ -68,7 +76,7 @@ const IGNORED_KEYS = new Set([
   "F12",
 ]);
 
-const STANDALONE_SPECIAL_KEY_MAP: Record<string, string> = {
+const STANDALONE_SPECIAL_KEY_MAP = {
   Escape: SPECIAL_KEYS.ESCAPE,
   Enter: SPECIAL_KEYS.ENTER,
   Backspace: SPECIAL_KEYS.BACKSPACE,
@@ -77,7 +85,7 @@ const STANDALONE_SPECIAL_KEY_MAP: Record<string, string> = {
   ArrowDown: SPECIAL_KEYS.ARROW_DOWN,
   ArrowLeft: SPECIAL_KEYS.ARROW_LEFT,
   ArrowRight: SPECIAL_KEYS.ARROW_RIGHT,
-};
+} as const satisfies Record<string, SpecialKey>;
 
 /**
  * Normalizes a KeyboardEvent key into VimGym's internal representation.
@@ -96,12 +104,12 @@ export const normalizeKeydownEvent = (event: KeyboardEvent): string | null => {
 
   if (event.ctrlKey) {
     const modifierKey = `ctrl+${event.key.toLowerCase()}`;
-    return Object.hasOwn(MODIFIER_KEY_MAP, modifierKey)
-      ? MODIFIER_KEY_MAP[modifierKey as keyof typeof MODIFIER_KEY_MAP]
+    return hasOwnKey(MODIFIER_KEY_MAP, modifierKey)
+      ? MODIFIER_KEY_MAP[modifierKey]
       : null;
   }
 
-  if (Object.hasOwn(STANDALONE_SPECIAL_KEY_MAP, event.key)) {
+  if (hasOwnKey(STANDALONE_SPECIAL_KEY_MAP, event.key)) {
     return STANDALONE_SPECIAL_KEY_MAP[event.key];
   }
 
@@ -109,7 +117,7 @@ export const normalizeKeydownEvent = (event: KeyboardEvent): string | null => {
 };
 
 /** Map from vim's special key format to VimGym's internal representation */
-const VIM_KEY_MAP: Record<string, string> = {
+const VIM_KEY_MAP = {
   "<Esc>": SPECIAL_KEYS.ESCAPE,
   "<CR>": SPECIAL_KEYS.ENTER,
   "<BS>": SPECIAL_KEYS.BACKSPACE,
@@ -130,7 +138,7 @@ const VIM_KEY_MAP: Record<string, string> = {
   "<C-c>": SPECIAL_KEYS.CTRL_C,
   "<C-e>": SPECIAL_KEYS.CTRL_E,
   "<C-y>": SPECIAL_KEYS.CTRL_Y,
-};
+} as const satisfies Record<string, SpecialKey>;
 
 /**
  * Normalizes a vim key string (from Vim.handleKey) into VimGym's internal
@@ -142,7 +150,7 @@ const VIM_KEY_MAP: Record<string, string> = {
  */
 export const normalizeVimKey = (vimKey: string): string | null => {
   // Map known vim special keys
-  if (Object.hasOwn(VIM_KEY_MAP, vimKey)) {
+  if (hasOwnKey(VIM_KEY_MAP, vimKey)) {
     return VIM_KEY_MAP[vimKey];
   }
 
